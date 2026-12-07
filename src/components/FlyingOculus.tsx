@@ -58,50 +58,69 @@ function isPositionOverText(x: number, y: number): boolean {
   for (const [px, py] of points) {
     const stack = document.elementsFromPoint(px, py);
     for (const el of stack) {
-      if (el.closest('.roaming-oculus') || el.closest('.spell-overlay')) continue;
+      if (el.closest('.roaming-oculus') || el.closest('.spell-backdrop')) continue;
       if (el.matches(TEXT_SELECTOR)) return true;
     }
   }
   return false;
 }
 
-// Picks a safe spot inside the visible viewport; when avoidText is true, prefers open margins.
-function pickRoamSpot(avoidText: boolean): { x: number; y: number } {
+// Picks a fresh spot inside the visible viewport; shuffles candidates and avoids repeating the previous spot.
+function pickRoamSpot(
+  avoidText: boolean,
+  previous?: { x: number; y: number }
+): { x: number; y: number } {
   const w = window.innerWidth;
   const h = window.innerHeight;
   const maxX = Math.max(EDGE_PAD, w - OWL_SIZE - EDGE_PAD);
   const maxY = Math.max(HEADER_SAFE_TOP, h - OWL_SIZE - BOTTOM_SAFE_PAD);
+  const spanY = Math.max(40, maxY - HEADER_SAFE_TOP);
 
-  const candidates: { x: number; y: number }[] = [
-    // Open side margins first when dodging text
-    { x: maxX - 6, y: HEADER_SAFE_TOP + Math.random() * Math.max(40, (maxY - HEADER_SAFE_TOP) * 0.45) },
-    { x: EDGE_PAD + 6, y: HEADER_SAFE_TOP + Math.random() * Math.max(40, (maxY - HEADER_SAFE_TOP) * 0.55) },
-    { x: maxX - 6, y: maxY - 24 },
-    { x: EDGE_PAD + 6, y: maxY - 24 },
+  const marginSpots: { x: number; y: number }[] = [
+    { x: EDGE_PAD + 8, y: HEADER_SAFE_TOP + spanY * (0.08 + Math.random() * 0.22) },
+    { x: EDGE_PAD + 8, y: HEADER_SAFE_TOP + spanY * (0.45 + Math.random() * 0.25) },
+    { x: EDGE_PAD + 8, y: maxY - 22 - Math.random() * 40 },
+    { x: maxX - 8, y: HEADER_SAFE_TOP + spanY * (0.08 + Math.random() * 0.22) },
+    { x: maxX - 8, y: HEADER_SAFE_TOP + spanY * (0.45 + Math.random() * 0.25) },
+    { x: maxX - 8, y: maxY - 22 - Math.random() * 40 },
   ];
 
-  // Add free-roam random spots across the entire visible frame
-  for (let i = 0; i < 8; i++) {
-    candidates.push({
-      x: EDGE_PAD + Math.random() * Math.max(10, maxX - EDGE_PAD),
-      y: HEADER_SAFE_TOP + Math.random() * Math.max(10, maxY - HEADER_SAFE_TOP),
-    });
+  // Shuffle margin spots so Oculus never gravitates back to the same corner
+  for (let i = marginSpots.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [marginSpots[i], marginSpots[j]] = [marginSpots[j], marginSpots[i]];
   }
 
+  const freeSpots: { x: number; y: number }[] = Array.from({ length: 10 }, () => ({
+    x: EDGE_PAD + Math.random() * Math.max(10, maxX - EDGE_PAD),
+    y: HEADER_SAFE_TOP + Math.random() * Math.max(10, maxY - HEADER_SAFE_TOP),
+  }));
+
+  const farEnough = (spot: { x: number; y: number }) =>
+    !previous || Math.hypot(spot.x - previous.x, spot.y - previous.y) > 180;
+
   if (avoidText) {
-    for (const spot of candidates) {
+    const pool = [...marginSpots, ...freeSpots];
+    // Prefer a clear spot far from the previous perch
+    for (const spot of pool) {
+      const clamped = clampPosition(spot.x, spot.y);
+      if (farEnough(clamped) && !isPositionOverText(clamped.x, clamped.y)) {
+        return clamped;
+      }
+    }
+    // Otherwise any clear spot
+    for (const spot of pool) {
       const clamped = clampPosition(spot.x, spot.y);
       if (!isPositionOverText(clamped.x, clamped.y)) {
         return clamped;
       }
     }
-    // Fallback to top-right safe margin inside viewport
-    return clampPosition(maxX - 4, HEADER_SAFE_TOP + 8);
+    return clampPosition(marginSpots[0].x, marginSpots[0].y);
   }
 
-  // Free roam: pick a random spot from the full viewport candidates
-  const randomSpot = candidates[4 + Math.floor(Math.random() * (candidates.length - 4))];
-  return clampPosition(randomSpot.x, randomSpot.y);
+  // Free roam: pick a random viewport spot that is meaningfully away from the current spot
+  const farFree = freeSpots.find((s) => farEnough(clampPosition(s.x, s.y))) ?? freeSpots[0];
+  return clampPosition(farFree.x, farFree.y);
 }
 
 export function FlyingOculus({
@@ -176,10 +195,10 @@ export function FlyingOculus({
       const settleTimer = window.setTimeout(() => {
         setRoamMood('idle');
 
-        // If Oculus landed on top of text, leave within 1.5s (< 2s) to an open margin.
+        // If Oculus landed on top of text, leave within 1.5s (< 2s) to a fresh open spot.
         if (isPositionOverText(clamped.x, clamped.y)) {
           textEscapeTimerRef.current = window.setTimeout(() => {
-            const clearSpot = pickRoamSpot(true);
+            const clearSpot = pickRoamSpot(true, clamped);
             const escapeFacing: 'left' | 'right' = clearSpot.x < clamped.x ? 'left' : 'right';
             setRoamMood('flying');
             setTarget({ ...clearSpot, facing: escapeFacing });
@@ -237,9 +256,9 @@ export function FlyingOculus({
       return;
     }
 
-    // Spell finished: glide from center to a clear open margin on the new chapter.
+    // Spell finished: glide from center to a varied open spot on the new chapter.
     if (spellStage === 'idle') {
-      const openSpot = pickRoamSpot(true);
+      const openSpot = pickRoamSpot(true, targetRef.current);
       moveTo(openSpot.x, openSpot.y, false);
     }
   }, [spellStage, activeChapter, isDesktop, visible, clearMoveTimers, clearTextEscape, moveTo]);
@@ -251,7 +270,7 @@ export function FlyingOculus({
     }
 
     const roamInterval = window.setInterval(() => {
-      const nextSpot = pickRoamSpot(false);
+      const nextSpot = pickRoamSpot(false, targetRef.current);
       const dist = Math.hypot(nextSpot.x - targetRef.current.x, nextSpot.y - targetRef.current.y);
       moveTo(nextSpot.x, nextSpot.y, dist < 150);
     }, 5200);
@@ -270,7 +289,7 @@ export function FlyingOculus({
         textEscapeTimerRef.current = window.setTimeout(() => {
           textEscapeTimerRef.current = null;
           if (isPositionOverText(targetRef.current.x, targetRef.current.y)) {
-            const clearSpot = pickRoamSpot(true);
+            const clearSpot = pickRoamSpot(true, targetRef.current);
             moveTo(clearSpot.x, clearSpot.y, false);
           }
         }, 1500);

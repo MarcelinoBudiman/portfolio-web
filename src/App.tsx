@@ -326,7 +326,8 @@ export function App() {
       </nav>
 
       <SpellOverlay
-        activeSpell={spellStage === 'casting' ? pendingSpell : null}
+        spellStage={spellStage}
+        pendingSpell={pendingSpell}
         motionPaused={motionPaused}
       />
     </div>
