@@ -171,14 +171,14 @@
 }
 
 .owl-dismiss-btn {
-  min-height: 36px;
-  padding: 0.25rem 0.6rem;
+  min-height: 44px;
+  padding: 0.35rem 0.75rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
   background: transparent;
   color: var(--text-muted);
   font-family: var(--font-body);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 500;
 }
 
@@ -201,14 +201,14 @@
 }
 
 .owl-action-btn {
-  min-height: 40px;
-  padding: 0.4rem 0.8rem;
+  min-height: 44px;
+  padding: 0.45rem 0.85rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 600;
 }
 
