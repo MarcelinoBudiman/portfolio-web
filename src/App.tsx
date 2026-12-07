@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CHAPTERS, PROFILE } from './data/portfolio';
 import type { ChapterId, ThemeMode } from './types/portfolio';
 import { SpellOverlay } from './components/SpellOverlay';
-import { FlyingOculus } from './components/FlyingOculus';
+import { FlyingOculus, type SpellStage } from './components/FlyingOculus';
 import type { OwlMood } from './components/OculusOwl';
 import { SanctumChapter } from './chapters/SanctumChapter';
 import { GrimoireChapter } from './chapters/GrimoireChapter';
@@ -48,7 +48,8 @@ export function App() {
   const [theme, setTheme] = useState<ThemeMode>(readInitialTheme);
   const [motionPaused, setMotionPaused] = useState<boolean>(readSystemReducedMotion);
   const [owlVisible, setOwlVisible] = useState<boolean>(true);
-  const [activeSpell, setActiveSpell] = useState<ChapterId | null>(null);
+  const [spellStage, setSpellStage] = useState<SpellStage>('idle');
+  const [pendingSpell, setPendingSpell] = useState<ChapterId | null>(null);
   const [tourActive, setTourActive] = useState<boolean>(false);
   const [pokeIndex, setPokeIndex] = useState<number>(0);
   const [whisper, setWhisper] = useState<string | null>(null);
@@ -86,27 +87,43 @@ export function App() {
       spellTimersRef.current = [];
       setWhisper(null);
 
-      if (motionPaused) {
+      if (motionPaused || !owlVisible) {
         setActiveChapter(target);
+        setPendingSpell(null);
+        setSpellStage('idle');
         window.history.replaceState(null, '', `#${target}`);
         window.scrollTo({ top: 0 });
         return;
       }
 
-      setActiveSpell(target);
+      // 4-beat spell choreography:
+      // 1) Fly to center (0-420ms) -> 2) Uphold wand (420-720ms) ->
+      // 3) Cast spell & emerge (720-1180ms) -> 4) Swap slide & settle.
+      setPendingSpell(target);
+      setSpellStage('flying-to-center');
+
+      const raiseTimer = window.setTimeout(() => {
+        setSpellStage('raising-wand');
+      }, 420);
+
+      const castTimer = window.setTimeout(() => {
+        setSpellStage('casting');
+      }, 720);
+
       const swapTimer = window.setTimeout(() => {
         setActiveChapter(target);
         window.history.replaceState(null, '', `#${target}`);
         window.scrollTo({ top: 0 });
-      }, 240);
+      }, 940);
 
       const clearTimer = window.setTimeout(() => {
-        setActiveSpell(null);
-      }, 660);
+        setSpellStage('idle');
+        setPendingSpell(null);
+      }, 1260);
 
-      spellTimersRef.current = [swapTimer, clearTimer];
+      spellTimersRef.current = [raiseTimer, castTimer, swapTimer, clearTimer];
     },
-    [activeChapter, motionPaused]
+    [activeChapter, motionPaused, owlVisible]
   );
 
   const currentIndex = CHAPTERS.findIndex((c) => c.id === activeChapter);
@@ -141,7 +158,16 @@ export function App() {
     setWhisper(note);
   }, [pokeIndex]);
 
-  const owlMood: OwlMood = activeSpell ? 'casting' : tourActive ? 'walking' : 'idle';
+  const owlMood: OwlMood =
+    spellStage === 'flying-to-center'
+      ? 'flying'
+      : spellStage === 'raising-wand'
+        ? 'raising'
+        : spellStage === 'casting'
+          ? 'casting'
+          : tourActive
+            ? 'walking'
+            : 'idle';
 
   return (
     <div className="app-shell">
@@ -224,7 +250,8 @@ export function App() {
 
       <FlyingOculus
         activeChapter={activeChapter}
-        activeSpell={activeSpell}
+        spellStage={spellStage}
+        pendingSpell={pendingSpell}
         tourActive={tourActive}
         motionPaused={motionPaused}
         visible={owlVisible}
@@ -298,7 +325,10 @@ export function App() {
         ))}
       </nav>
 
-      <SpellOverlay activeSpell={activeSpell} motionPaused={motionPaused} />
+      <SpellOverlay
+        activeSpell={spellStage === 'casting' ? pendingSpell : null}
+        motionPaused={motionPaused}
+      />
     </div>
   );
 }
