@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CHAPTERS } from '../data/portfolio';
 import type { ChapterId } from '../types/portfolio';
 import { OculusOwl, type OwlMood } from './OculusOwl';
 
+export type SpellStage = 'idle' | 'flying-to-center' | 'raising-wand' | 'casting';
+
 interface FlyingOculusProps {
   activeChapter: ChapterId;
-  activeSpell: ChapterId | null;
+  spellStage: SpellStage;
+  pendingSpell: ChapterId | null;
   tourActive: boolean;
   motionPaused: boolean;
   visible: boolean;
@@ -24,18 +27,87 @@ interface FlightTarget {
   facing: 'left' | 'right';
 }
 
-// Perch coordinates expressed as viewport ratios so Oculus flies across the stage naturally.
-const CHAPTER_PERCHES: Record<ChapterId, { rx: number; ry: number; facing: 'left' | 'right' }> = {
-  sanctum: { rx: 0.78, ry: 0.24, facing: 'left' },
-  grimoire: { rx: 0.84, ry: 0.19, facing: 'left' },
-  chronicle: { rx: 0.82, ry: 0.26, facing: 'left' },
-  arcana: { rx: 0.84, ry: 0.21, facing: 'left' },
-  owlery: { rx: 0.76, ry: 0.24, facing: 'left' },
-};
+const OWL_SIZE = 108;
+const EDGE_PAD = 18;
+const HEADER_SAFE_TOP = 86;
+const BOTTOM_SAFE_PAD = 24;
+
+const TEXT_SELECTOR =
+  'h1, h2, h3, h4, p, li, a, button, input, textarea, dt, dd, strong, summary, .impact-tile, .channel-card';
+
+function clampPosition(x: number, y: number): { x: number; y: number } {
+  const maxX = Math.max(EDGE_PAD, window.innerWidth - OWL_SIZE - EDGE_PAD);
+  const maxY = Math.max(HEADER_SAFE_TOP, window.innerHeight - OWL_SIZE - BOTTOM_SAFE_PAD);
+  return {
+    x: Math.max(EDGE_PAD, Math.min(maxX, x)),
+    y: Math.max(HEADER_SAFE_TOP, Math.min(maxY, y)),
+  };
+}
+
+// Samples five points across Oculus's footprint to detect if it is resting on top of readable text.
+function isPositionOverText(x: number, y: number): boolean {
+  if (typeof document === 'undefined' || !document.elementsFromPoint) return false;
+  const points = [
+    [x + OWL_SIZE * 0.5, y + OWL_SIZE * 0.5],
+    [x + OWL_SIZE * 0.25, y + OWL_SIZE * 0.25],
+    [x + OWL_SIZE * 0.75, y + OWL_SIZE * 0.25],
+    [x + OWL_SIZE * 0.25, y + OWL_SIZE * 0.75],
+    [x + OWL_SIZE * 0.75, y + OWL_SIZE * 0.75],
+  ];
+
+  for (const [px, py] of points) {
+    const stack = document.elementsFromPoint(px, py);
+    for (const el of stack) {
+      if (el.closest('.roaming-oculus') || el.closest('.spell-overlay')) continue;
+      if (el.matches(TEXT_SELECTOR)) return true;
+    }
+  }
+  return false;
+}
+
+// Picks a safe spot inside the visible viewport; when avoidText is true, prefers open margins.
+function pickRoamSpot(avoidText: boolean): { x: number; y: number } {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const maxX = Math.max(EDGE_PAD, w - OWL_SIZE - EDGE_PAD);
+  const maxY = Math.max(HEADER_SAFE_TOP, h - OWL_SIZE - BOTTOM_SAFE_PAD);
+
+  const candidates: { x: number; y: number }[] = [
+    // Open side margins first when dodging text
+    { x: maxX - 6, y: HEADER_SAFE_TOP + Math.random() * Math.max(40, (maxY - HEADER_SAFE_TOP) * 0.45) },
+    { x: EDGE_PAD + 6, y: HEADER_SAFE_TOP + Math.random() * Math.max(40, (maxY - HEADER_SAFE_TOP) * 0.55) },
+    { x: maxX - 6, y: maxY - 24 },
+    { x: EDGE_PAD + 6, y: maxY - 24 },
+  ];
+
+  // Add free-roam random spots across the entire visible frame
+  for (let i = 0; i < 8; i++) {
+    candidates.push({
+      x: EDGE_PAD + Math.random() * Math.max(10, maxX - EDGE_PAD),
+      y: HEADER_SAFE_TOP + Math.random() * Math.max(10, maxY - HEADER_SAFE_TOP),
+    });
+  }
+
+  if (avoidText) {
+    for (const spot of candidates) {
+      const clamped = clampPosition(spot.x, spot.y);
+      if (!isPositionOverText(clamped.x, clamped.y)) {
+        return clamped;
+      }
+    }
+    // Fallback to top-right safe margin inside viewport
+    return clampPosition(maxX - 4, HEADER_SAFE_TOP + 8);
+  }
+
+  // Free roam: pick a random spot from the full viewport candidates
+  const randomSpot = candidates[4 + Math.floor(Math.random() * (candidates.length - 4))];
+  return clampPosition(randomSpot.x, randomSpot.y);
+}
 
 export function FlyingOculus({
   activeChapter,
-  activeSpell,
+  spellStage,
+  pendingSpell,
   tourActive,
   motionPaused,
   visible,
@@ -46,106 +118,175 @@ export function FlyingOculus({
   onPokeOwl,
   onClearWhisper,
 }: FlyingOculusProps) {
-  const [target, setTarget] = useState<FlightTarget>({ x: 0, y: 120, facing: 'left' });
-  const [flightState, setFlightState] = useState<OwlMood>('idle');
+  const [target, setTarget] = useState<FlightTarget>(() => {
+    if (typeof window === 'undefined') return { x: 24, y: 100, facing: 'left' };
+    const safe = clampPosition(window.innerWidth - OWL_SIZE - 26, HEADER_SAFE_TOP + 12);
+    return { ...safe, facing: 'left' };
+  });
+  const [roamMood, setRoamMood] = useState<OwlMood>('idle');
   const [isDesktop, setIsDesktop] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 960 : true
   );
-  const timersRef = useRef<number[]>([]);
+
+  const targetRef = useRef(target);
+  targetRef.current = target;
+
+  const moveTimersRef = useRef<number[]>([]);
+  const textEscapeTimerRef = useRef<number | null>(null);
 
   const currentIndex = CHAPTERS.findIndex((c) => c.id === activeChapter);
   const currentMeta = CHAPTERS[currentIndex] ?? CHAPTERS[0];
+  const spellMeta = CHAPTERS.find((c) => c.id === pendingSpell) ?? currentMeta;
   const hasPrev = currentIndex > 0;
   const hasNext = currentIndex < CHAPTERS.length - 1;
 
-  // Keep viewport measurements responsive on resize.
-  useEffect(() => {
-    const updatePosition = () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      setIsDesktop(w >= 960);
-      const perch = CHAPTER_PERCHES[activeChapter];
-      const clampedX = Math.max(24, Math.min(w - 140, w * perch.rx));
-      const clampedY = Math.max(84, Math.min(h - 190, h * perch.ry));
-      setTarget({ x: clampedX, y: clampedY, facing: perch.facing });
-    };
+  const clearMoveTimers = useCallback(() => {
+    moveTimersRef.current.forEach((id) => window.clearTimeout(id));
+    moveTimersRef.current = [];
+  }, []);
 
-    updatePosition();
-    window.addEventListener('resize', updatePosition);
-    return () => window.removeEventListener('resize', updatePosition);
-  }, [activeChapter]);
-
-  // Choreograph Oculus flying -> casting -> landing with a little walking hop on chapter change.
-  useEffect(() => {
-    timersRef.current.forEach((id) => window.clearTimeout(id));
-    timersRef.current = [];
-
-    if (motionPaused) {
-      setFlightState('idle');
-      return;
+  const clearTextEscape = useCallback(() => {
+    if (textEscapeTimerRef.current !== null) {
+      window.clearTimeout(textEscapeTimerRef.current);
+      textEscapeTimerRef.current = null;
     }
+  }, []);
 
-    if (activeSpell) {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      setFlightState('flying');
-      setTarget({
-        x: Math.max(24, w * 0.5 - 56),
-        y: Math.max(96, h * 0.34),
-        facing: 'right',
-      });
+  const moveTo = useCallback(
+    (destX: number, destY: number, preferWalk = false) => {
+      clearMoveTimers();
+      clearTextEscape();
 
-      const castTimer = window.setTimeout(() => {
-        setFlightState('casting');
-      }, 180);
+      const clamped = clampPosition(destX, destY);
+      const prev = targetRef.current;
+      const dist = Math.hypot(clamped.x - prev.x, clamped.y - prev.y);
+      const facing: 'left' | 'right' = clamped.x < prev.x ? 'left' : 'right';
 
-      timersRef.current = [castTimer];
-      return;
-    }
+      if (motionPaused) {
+        setTarget({ ...clamped, facing });
+        setRoamMood('idle');
+        return;
+      }
 
-    // Swoop from center to the chapter perch, then do a short walking waddle as it lands.
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const perch = CHAPTER_PERCHES[activeChapter];
-    const landX = Math.max(24, Math.min(w - 140, w * perch.rx));
-    const landY = Math.max(84, Math.min(h - 190, h * perch.ry));
+      const mode: OwlMood = preferWalk && dist < 160 ? 'walking' : 'flying';
+      setRoamMood(mode);
+      setTarget({ ...clamped, facing });
 
-    setFlightState('flying');
-    setTarget({ x: landX, y: landY, facing: perch.facing });
+      const settleDelay = mode === 'flying' ? 760 : 620;
+      const settleTimer = window.setTimeout(() => {
+        setRoamMood('idle');
 
-    const walkTimer = window.setTimeout(() => {
-      setFlightState('walking');
-      setTarget({ x: Math.max(24, landX - 24), y: landY + 8, facing: perch.facing });
-    }, 680);
+        // If Oculus landed on top of text, leave within 1.5s (< 2s) to an open margin.
+        if (isPositionOverText(clamped.x, clamped.y)) {
+          textEscapeTimerRef.current = window.setTimeout(() => {
+            const clearSpot = pickRoamSpot(true);
+            const escapeFacing: 'left' | 'right' = clearSpot.x < clamped.x ? 'left' : 'right';
+            setRoamMood('flying');
+            setTarget({ ...clearSpot, facing: escapeFacing });
+            const doneTimer = window.setTimeout(() => setRoamMood('idle'), 720);
+            moveTimersRef.current.push(doneTimer);
+          }, 1450);
+        }
+      }, settleDelay);
 
-    const idleTimer = window.setTimeout(() => {
-      setFlightState('idle');
-    }, 1550);
+      moveTimersRef.current.push(settleTimer);
+    },
+    [clearMoveTimers, clearTextEscape, motionPaused]
+  );
 
-    timersRef.current = [walkTimer, idleTimer];
-
-    return () => {
-      timersRef.current.forEach((id) => window.clearTimeout(id));
-    };
-  }, [activeChapter, activeSpell, motionPaused]);
-
-  // Gentle periodic little stroll on its perch when in idle tour mode so Oculus feels alive.
+  // Clamp strictly within viewport on every resize.
   useEffect(() => {
-    if (motionPaused || !visible || !isDesktop || activeSpell) return;
-
-    const strollInterval = window.setInterval(() => {
-      setFlightState('walking');
+    const handleResize = () => {
+      setIsDesktop(window.innerWidth >= 960);
       setTarget((prev) => {
-        const goLeft = prev.facing === 'right';
-        const delta = goLeft ? -28 : 28;
-        const nextX = Math.max(80, Math.min(window.innerWidth - 150, prev.x + delta));
-        return { ...prev, x: nextX, facing: goLeft ? 'left' : 'right' };
+        const clamped = clampPosition(prev.x, prev.y);
+        return { ...prev, ...clamped };
       });
-      window.setTimeout(() => setFlightState('idle'), 950);
-    }, 8500);
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
-    return () => window.clearInterval(strollInterval);
-  }, [motionPaused, visible, isDesktop, activeSpell]);
+  // Choreograph the spell flight: fly to exact center -> raise wand -> cast -> glide to open spot.
+  useEffect(() => {
+    if (!isDesktop || !visible) return;
+
+    if (spellStage === 'flying-to-center') {
+      clearMoveTimers();
+      clearTextEscape();
+      const center = clampPosition(
+        window.innerWidth * 0.5 - OWL_SIZE * 0.5,
+        window.innerHeight * 0.44 - OWL_SIZE * 0.5
+      );
+      setRoamMood('flying');
+      setTarget({
+        ...center,
+        facing: center.x < targetRef.current.x ? 'left' : 'right',
+      });
+      return;
+    }
+
+    if (spellStage === 'raising-wand') {
+      setRoamMood('raising');
+      return;
+    }
+
+    if (spellStage === 'casting') {
+      setRoamMood('casting');
+      return;
+    }
+
+    // Spell finished: glide from center to a clear open margin on the new chapter.
+    if (spellStage === 'idle') {
+      const openSpot = pickRoamSpot(true);
+      moveTo(openSpot.x, openSpot.y, false);
+    }
+  }, [spellStage, activeChapter, isDesktop, visible, clearMoveTimers, clearTextEscape, moveTo]);
+
+  // Free roaming across the visible frame when idle (paused while a whisper/tour bubble is open or spell is casting).
+  useEffect(() => {
+    if (motionPaused || !visible || !isDesktop || spellStage !== 'idle' || tourActive || whisper) {
+      return;
+    }
+
+    const roamInterval = window.setInterval(() => {
+      const nextSpot = pickRoamSpot(false);
+      const dist = Math.hypot(nextSpot.x - targetRef.current.x, nextSpot.y - targetRef.current.y);
+      moveTo(nextSpot.x, nextSpot.y, dist < 150);
+    }, 5200);
+
+    return () => window.clearInterval(roamInterval);
+  }, [motionPaused, visible, isDesktop, spellStage, tourActive, whisper, moveTo]);
+
+  // Also check text overlap if user scrolls text underneath a perched Oculus.
+  useEffect(() => {
+    if (motionPaused || !visible || !isDesktop || spellStage !== 'idle') return;
+
+    const handleScroll = () => {
+      if (textEscapeTimerRef.current !== null) return;
+      const cur = targetRef.current;
+      if (isPositionOverText(cur.x, cur.y)) {
+        textEscapeTimerRef.current = window.setTimeout(() => {
+          textEscapeTimerRef.current = null;
+          if (isPositionOverText(targetRef.current.x, targetRef.current.y)) {
+            const clearSpot = pickRoamSpot(true);
+            moveTo(clearSpot.x, clearSpot.y, false);
+          }
+        }, 1500);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [motionPaused, visible, isDesktop, spellStage, moveTo]);
+
+  useEffect(() => {
+    return () => {
+      clearMoveTimers();
+      clearTextEscape();
+    };
+  }, [clearMoveTimers, clearTextEscape]);
 
   useEffect(() => {
     if (!tourActive && !whisper) return;
@@ -162,12 +303,17 @@ export function FlyingOculus({
   if (!visible) return null;
 
   const speechText = whisper ?? (tourActive ? currentMeta.tourNote : null);
-  const effectiveMood: OwlMood = activeSpell ? 'casting' : flightState;
+  const effectiveMood: OwlMood =
+    spellStage === 'flying-to-center'
+      ? 'flying'
+      : spellStage === 'raising-wand'
+        ? 'raising'
+        : spellStage === 'casting'
+          ? 'casting'
+          : roamMood;
 
-  // On mobile, show Oculus as a compact inline banner only when tour/whisper is active,
-  // or swooping during a spell, so it never sits over bottom content.
   if (!isDesktop) {
-    if (!tourActive && !whisper && !activeSpell) return null;
+    if (!tourActive && !whisper && spellStage === 'idle') return null;
 
     return (
       <div className="mobile-owl-ribbon" role="region" aria-live="polite">
@@ -178,7 +324,7 @@ export function FlyingOculus({
           onPoke={onPokeOwl}
         />
         <div className="mobile-owl-copy">
-          <p>{speechText ?? `Casting ${currentMeta.spellName}...`}</p>
+          <p>{speechText ?? `Casting ${spellMeta.spellName}...`}</p>
           {tourActive && (
             <div className="whisper-actions">
               <button type="button" className="whisper-btn" disabled={!hasPrev} onClick={onPrevTour}>
@@ -203,6 +349,12 @@ export function FlyingOculus({
     );
   }
 
+  // Flip whisper bubble automatically so it never clips outside the visible frame.
+  const placeWhisperRight =
+    typeof window !== 'undefined' && target.x + OWL_SIZE * 0.5 > window.innerWidth * 0.5;
+  const placeWhisperAbove =
+    typeof window !== 'undefined' && target.y + OWL_SIZE + 170 > window.innerHeight;
+
   return (
     <motion.div
       className="roaming-oculus"
@@ -214,24 +366,26 @@ export function FlyingOculus({
       transition={
         motionPaused
           ? { duration: 0 }
-          : effectiveMood === 'flying'
-            ? { type: 'spring', stiffness: 75, damping: 14, mass: 0.9 }
-            : { duration: 0.75, ease: 'easeInOut' }
+          : spellStage === 'flying-to-center'
+            ? { duration: 0.42, ease: [0.22, 1, 0.36, 1] }
+            : effectiveMood === 'flying'
+              ? { type: 'spring', stiffness: 72, damping: 14, mass: 0.9 }
+              : { duration: 0.6, ease: 'easeInOut' }
       }
       aria-label="Oculus roaming companion"
     >
       <OculusOwl
         mood={effectiveMood}
-        size={110}
+        size={OWL_SIZE}
         motionPaused={motionPaused}
         facing={target.facing}
         onPoke={onPokeOwl}
       />
 
       <AnimatePresence>
-        {speechText && !activeSpell && (
+        {speechText && spellStage === 'idle' && (
           <motion.div
-            className="owl-whisper"
+            className={`owl-whisper ${placeWhisperRight ? 'whisper-align-right' : 'whisper-align-left'} ${placeWhisperAbove ? 'whisper-above' : 'whisper-below'}`}
             initial={motionPaused ? false : { opacity: 0, y: 6, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={motionPaused ? undefined : { opacity: 0, y: 4, scale: 0.96 }}
