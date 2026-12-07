@@ -5,7 +5,7 @@ import type { ProjectStatus } from '../types/portfolio';
 type FilterValue = 'all' | ProjectStatus;
 
 const FILTERS: { value: FilterValue; label: string }[] = [
-  { value: 'all', label: 'All Projects' },
+  { value: 'all', label: 'All' },
   { value: 'live', label: 'App Store' },
   { value: 'case-study', label: 'Case Study' },
   { value: 'internal', label: 'Internal' },
@@ -24,33 +24,22 @@ export function GrimoireChapter() {
       const matchesStatus = filter === 'all' || project.status === filter;
       if (!matchesStatus) return false;
       if (!normalized) return true;
-      const haystack = [
-        project.name,
-        project.subtitle,
-        project.summary,
-        ...project.stack,
-        ...project.highlights,
-      ]
+      const haystack = [project.name, project.subtitle, project.summary, ...project.stack]
         .join(' ')
         .toLowerCase();
       return haystack.includes(normalized);
     });
   }, [archive, filter, query]);
 
-  const clearFilters = () => {
-    setFilter('all');
-    setQuery('');
-  };
-
   return (
     <section className="chapter-grimoire" aria-labelledby="grimoire-heading">
       <header className="chapter-header">
-        <p className="eyebrow">Chapter II / Selected iOS Work</p>
+        <p className="eyebrow">Chapter II · Shipped Work</p>
         <h1 id="grimoire-heading" className="chapter-title">
           The Grimoire
         </h1>
         <p className="chapter-lede">
-          Production iOS applications shipped across telco scale, consumer launches, and Apple Developer Academy.
+          Real iOS apps shipped across telco scale, consumer launches, and Apple Developer Academy.
         </p>
       </header>
 
@@ -63,7 +52,7 @@ export function GrimoireChapter() {
                 {featured.name}
               </h2>
               <p className="flagship-subtitle">
-                {featured.subtitle} / {featured.period}
+                {featured.subtitle} · {featured.period}
               </p>
             </div>
             {featured.storeUrl && (
@@ -73,43 +62,57 @@ export function GrimoireChapter() {
                 rel="noopener noreferrer"
                 className="btn-primary"
               >
-                {featured.storeLabel ?? 'View on App Store'}
+                {featured.storeLabel ?? 'Open on App Store'}
               </a>
             )}
           </div>
 
-          <div className="flagship-grid">
-            <div className="flagship-narrative">
-              <p className="flagship-summary">{featured.summary}</p>
-              <div className="token-list" aria-label="Technologies used in AXISNet">
-                {featured.stack.map((tech) => (
-                  <span key={tech} className="mono-token">
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </div>
+          <p className="flagship-summary">{featured.summary}</p>
 
-            <ul className="highlight-list">
-              {featured.highlights.map((item) => (
-                <li key={item}>{item}</li>
+          {featured.metrics && (
+            <div className="impact-tiles" aria-label="AXISNet production impact">
+              {featured.metrics.map((m) => (
+                <div key={m.label} className="impact-tile">
+                  <strong className="impact-value">{m.value}</strong>
+                  <span className="impact-label">{m.label}</span>
+                </div>
               ))}
-            </ul>
+            </div>
+          )}
+
+          <ul className="highlight-list compact">
+            {featured.highlights.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+
+          {featured.deepDive && (
+            <details className="deep-dive">
+              <summary>Read architecture & migration notes</summary>
+              <ul className="highlight-list compact">
+                {featured.deepDive.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+
+          <div className="token-list">
+            {featured.stack.map((tech) => (
+              <span key={tech} className="skill-pill">
+                {tech}
+              </span>
+            ))}
           </div>
         </article>
       )}
 
       <div className="archive-section">
         <div className="archive-toolbar">
-          <div>
-            <h2 className="section-heading">Project Archive</h2>
-            <p className="section-subcopy">
-              Filter by release availability or search by framework.
-            </p>
-          </div>
+          <h2 className="section-heading">More Shipped Apps</h2>
 
           <div className="archive-controls">
-            <div className="filter-group" role="group" aria-label="Filter projects by release status">
+            <div className="filter-group" role="group" aria-label="Filter projects">
               {FILTERS.map((item) => (
                 <button
                   key={item.value}
@@ -124,13 +127,13 @@ export function GrimoireChapter() {
             </div>
 
             <label className="search-field" htmlFor="grimoire-search">
-              <span className="sr-only">Search projects by name or technology</span>
+              <span className="sr-only">Search projects</span>
               <input
                 id="grimoire-search"
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search SwiftUI, Combine, SCRUM..."
+                placeholder="Search SwiftUI, Combine..."
                 className="search-input"
               />
             </label>
@@ -139,24 +142,43 @@ export function GrimoireChapter() {
 
         {filteredArchive.length === 0 ? (
           <div className="empty-state" role="status">
-            <p>No archived projects match your current filter and search terms.</p>
-            <button type="button" className="btn-secondary" onClick={clearFilters}>
+            <p>No projects match that filter.</p>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => {
+                setFilter('all');
+                setQuery('');
+              }}
+            >
               Reset filters
             </button>
           </div>
         ) : (
-          <div className="archive-rows">
+          <div className="archive-grid">
             {filteredArchive.map((project) => (
-              <article key={project.id} className="archive-row">
-                <div className="archive-meta">
+              <article key={project.id} className="archive-card">
+                <div className="archive-card-head">
                   <span className={`status-badge status-${project.status}`}>
                     {project.statusLabel}
                   </span>
-                  <h3 className="archive-title">{project.name}</h3>
-                  <p className="archive-period">
-                    {project.role} / {project.period}
-                  </p>
-                  {project.storeUrl && (
+                  <span className="archive-period">{project.period}</span>
+                </div>
+
+                <h3 className="archive-title">{project.name}</h3>
+                <p className="archive-sub">{project.subtitle}</p>
+                <p className="archive-summary">{project.summary}</p>
+
+                <div className="token-list">
+                  {project.stack.map((tech) => (
+                    <span key={tech} className="skill-pill">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="archive-card-foot">
+                  {project.storeUrl ? (
                     <a
                       href={project.storeUrl}
                       target="_blank"
@@ -165,26 +187,11 @@ export function GrimoireChapter() {
                     >
                       {project.storeLabel}
                     </a>
+                  ) : (
+                    project.availabilityNote && (
+                      <p className="availability-note">{project.availabilityNote}</p>
+                    )
                   )}
-                  {project.availabilityNote && (
-                    <p className="availability-note">{project.availabilityNote}</p>
-                  )}
-                </div>
-
-                <div className="archive-detail">
-                  <p className="archive-summary">{project.summary}</p>
-                  <ul className="highlight-list compact">
-                    {project.highlights.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                  <div className="token-list">
-                    {project.stack.map((tech) => (
-                      <span key={tech} className="mono-token">
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
                 </div>
               </article>
             ))}

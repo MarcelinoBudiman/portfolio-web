@@ -4,12 +4,12 @@ export function ChronicleChapter() {
   return (
     <section className="chapter-chronicle" aria-labelledby="chronicle-heading">
       <header className="chapter-header">
-        <p className="eyebrow">Chapter III / Experience & Education</p>
+        <p className="eyebrow">Chapter III · Journey</p>
         <h1 id="chronicle-heading" className="chapter-title">
           The Chronicle
         </h1>
         <p className="chapter-lede">
-          Career timeline across telco iOS engineering, consumer product teams, Apple Developer Academy, and peer mentorship.
+          Four years of native iOS engineering, product teams, and community mentorship.
         </p>
       </header>
 
@@ -25,13 +25,11 @@ export function ChronicleChapter() {
                 <div>
                   <h2 className="timeline-role">{exp.role}</h2>
                   <p className="timeline-org">
-                    {exp.organization} / {exp.location}
+                    {exp.organization} · {exp.location}
                   </p>
                 </div>
                 <span className="timeline-period">{exp.period}</span>
               </div>
-
-              <p className="timeline-summary">{exp.summary}</p>
 
               <ul className="highlight-list compact">
                 {exp.achievements.map((item) => (
@@ -41,7 +39,7 @@ export function ChronicleChapter() {
 
               <div className="token-list">
                 {exp.stack.map((tech) => (
-                  <span key={tech} className="mono-token">
+                  <span key={tech} className="skill-pill">
                     {tech}
                   </span>
                 ))}
@@ -53,20 +51,18 @@ export function ChronicleChapter() {
 
       <div className="chronicle-lower">
         <article className="editorial-panel" aria-labelledby="education-heading">
-          <p className="eyebrow">Academic Foundation</p>
+          <p className="eyebrow">Education</p>
           <h2 id="education-heading" className="section-heading">
             {EDUCATION.institution}
           </h2>
           <p className="edu-degree">
-            {EDUCATION.degree} / {EDUCATION.period}
+            {EDUCATION.degree} · {EDUCATION.period}
           </p>
           <div className="edu-badges">
-            <span className="mono-token">GPA {EDUCATION.gpa}</span>
-            <span className="mono-token">{EDUCATION.highlight}</span>
+            <span className="skill-pill">GPA {EDUCATION.gpa}</span>
+            <span className="skill-pill">{EDUCATION.highlight}</span>
+            <span className="skill-pill">{EDUCATION.focus}</span>
           </div>
-          <p className="edu-focus">{EDUCATION.focus}</p>
-
-          <h3 className="subheading">Leadership & Community</h3>
           <ul className="highlight-list compact">
             {EDUCATION.activities.map((activity) => (
               <li key={activity}>{activity}</li>
@@ -84,7 +80,7 @@ export function ChronicleChapter() {
               <li key={cert.title} className="cert-item">
                 <h3>{cert.title}</h3>
                 <p className="cert-meta">
-                  {cert.issuer} / {cert.period}
+                  {cert.issuer} · {cert.period}
                 </p>
                 {cert.url && (
                   <a
@@ -93,7 +89,7 @@ export function ChronicleChapter() {
                     rel="noopener noreferrer"
                     className="inline-link"
                   >
-                    Verify credential on Udemy
+                    Verify on Udemy
                   </a>
                 )}
               </li>

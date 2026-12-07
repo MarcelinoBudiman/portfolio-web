@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CHAPTERS, PROFILE } from './data/portfolio';
 import type { ChapterId, ThemeMode } from './types/portfolio';
 import { SpellOverlay } from './components/SpellOverlay';
-import { OwlGuideBar } from './components/OwlGuideBar';
+import { FlyingOculus } from './components/FlyingOculus';
 import type { OwlMood } from './components/OculusOwl';
 import { SanctumChapter } from './chapters/SanctumChapter';
 import { GrimoireChapter } from './chapters/GrimoireChapter';
@@ -12,11 +12,10 @@ import { ArcanaChapter } from './chapters/ArcanaChapter';
 import { OwleryChapter } from './chapters/OwleryChapter';
 
 const OWL_POKE_NOTES = [
-  'Optic reading: 99.99% crash-free sessions on AXISNet. Very few force unwraps survive my scan.',
-  'Fun footnote: Marcelino finished his BINUS Computer Science degree early in 7 semesters with a 3.65 GPA.',
-  'My brass half approves of the Adapter Pattern Marcelino used to unify MoEngage and Firebase into DXP.',
-  'Left eye watches the SwiftUI craft; right optic checks the unit tests.',
-  'You can switch between Midnight Study and Daylight Parchment in the top bar anytime.',
+  '99.99% crash-free sessions on AXISNet. My optic lens approves.',
+  'Marcelino graduated early from BINUS CS in 7 semesters with a 3.65 GPA.',
+  'Click any chapter above and watch me fly over to cast its spell.',
+  'You can reach Marcelino directly on WhatsApp, email, LinkedIn, or GitHub.',
 ];
 
 function readInitialChapter(): ChapterId {
@@ -48,11 +47,11 @@ export function App() {
   const [activeChapter, setActiveChapter] = useState<ChapterId>(readInitialChapter);
   const [theme, setTheme] = useState<ThemeMode>(readInitialTheme);
   const [motionPaused, setMotionPaused] = useState<boolean>(readSystemReducedMotion);
+  const [owlVisible, setOwlVisible] = useState<boolean>(true);
   const [activeSpell, setActiveSpell] = useState<ChapterId | null>(null);
   const [tourActive, setTourActive] = useState<boolean>(false);
-  const [owlExpanded, setOwlExpanded] = useState<boolean>(false);
   const [pokeIndex, setPokeIndex] = useState<number>(0);
-  const [customOwlNote, setCustomOwlNote] = useState<string | null>(null);
+  const [whisper, setWhisper] = useState<string | null>(null);
 
   const spellTimersRef = useRef<number[]>([]);
 
@@ -67,8 +66,7 @@ export function App() {
 
   useEffect(() => {
     const handleHashChange = () => {
-      const next = readInitialChapter();
-      setActiveChapter(next);
+      setActiveChapter(readInitialChapter());
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
@@ -86,7 +84,7 @@ export function App() {
 
       spellTimersRef.current.forEach((id) => window.clearTimeout(id));
       spellTimersRef.current = [];
-      setCustomOwlNote(null);
+      setWhisper(null);
 
       if (motionPaused) {
         setActiveChapter(target);
@@ -111,29 +109,39 @@ export function App() {
     [activeChapter, motionPaused]
   );
 
+  const currentIndex = CHAPTERS.findIndex((c) => c.id === activeChapter);
+
   const handleStartTour = useCallback(() => {
+    setOwlVisible(true);
     setTourActive(true);
-    setOwlExpanded(true);
-    setCustomOwlNote(null);
+    setWhisper(null);
     if (activeChapter !== 'sanctum') {
       navigateWithSpell('sanctum');
     }
   }, [activeChapter, navigateWithSpell]);
 
+  const handleNextTour = useCallback(() => {
+    const next = CHAPTERS[currentIndex + 1];
+    if (next) navigateWithSpell(next.id);
+  }, [currentIndex, navigateWithSpell]);
+
+  const handlePrevTour = useCallback(() => {
+    const prev = CHAPTERS[currentIndex - 1];
+    if (prev) navigateWithSpell(prev.id);
+  }, [currentIndex, navigateWithSpell]);
+
   const handleEndTour = useCallback(() => {
     setTourActive(false);
-    setOwlExpanded(false);
-    setCustomOwlNote(null);
+    setWhisper(null);
   }, []);
 
   const handlePokeOwl = useCallback(() => {
     const note = OWL_POKE_NOTES[pokeIndex % OWL_POKE_NOTES.length];
     setPokeIndex((prev) => prev + 1);
-    setCustomOwlNote(note);
-    setOwlExpanded(true);
+    setWhisper(note);
   }, [pokeIndex]);
 
-  const owlMood: OwlMood = activeSpell ? 'casting' : tourActive ? 'guiding' : 'idle';
+  const owlMood: OwlMood = activeSpell ? 'casting' : tourActive ? 'walking' : 'idle';
 
   return (
     <div className="app-shell">
@@ -149,7 +157,7 @@ export function App() {
             onClick={() => navigateWithSpell('sanctum')}
           >
             <span>Marcelino</span>
-            <span className="brand-sigil">iOS // Grimoire</span>
+            <span className="brand-sigil">iOS Grimoire</span>
           </button>
 
           <nav className="desktop-nav" aria-label="Primary chapters">
@@ -171,14 +179,26 @@ export function App() {
             <button
               type="button"
               className="utility-btn"
+              onClick={() => {
+                setOwlVisible((prev) => !prev);
+                if (owlVisible) setTourActive(false);
+              }}
+              aria-pressed={owlVisible}
+              title={owlVisible ? 'Hide Oculus companion' : 'Show Oculus companion'}
+            >
+              <span className="utility-label">{owlVisible ? 'Oculus: On' : 'Oculus: Off'}</span>
+              <span aria-hidden="true">{owlVisible ? '✦' : '○'}</span>
+            </button>
+
+            <button
+              type="button"
+              className="utility-btn"
               onClick={() => setMotionPaused((prev) => !prev)}
               aria-pressed={motionPaused}
-              title={motionPaused ? 'Resume spell animations' : 'Pause spell animations'}
+              title={motionPaused ? 'Resume animations' : 'Pause animations'}
             >
               <span aria-hidden="true">{motionPaused ? '▶' : '❚❚'}</span>
-              <span className="utility-label">
-                {motionPaused ? 'Resume motion' : 'Pause motion'}
-              </span>
+              <span className="utility-label">{motionPaused ? 'Resume' : 'Pause'}</span>
             </button>
 
             <button
@@ -201,6 +221,20 @@ export function App() {
           </div>
         </div>
       </header>
+
+      <FlyingOculus
+        activeChapter={activeChapter}
+        activeSpell={activeSpell}
+        tourActive={tourActive}
+        motionPaused={motionPaused}
+        visible={owlVisible}
+        whisper={whisper}
+        onNextTour={handleNextTour}
+        onPrevTour={handlePrevTour}
+        onEndTour={handleEndTour}
+        onPokeOwl={handlePokeOwl}
+        onClearWhisper={() => setWhisper(null)}
+      />
 
       <main id="chapter-stage" className="chapter-main" tabIndex={-1}>
         <AnimatePresence mode="wait">
@@ -231,19 +265,19 @@ export function App() {
       <footer className="site-footer">
         <div className="footer-inner">
           <p>
-            {PROFILE.name} / {PROFILE.role} / {PROFILE.location}
+            {PROFILE.name} · {PROFILE.role} · {PROFILE.location}
           </p>
           <div className="footer-links">
+            <a href={PROFILE.whatsappHref} target="_blank" rel="noopener noreferrer">
+              WhatsApp
+            </a>
             <a href={`mailto:${PROFILE.email}`}>Email</a>
+            <a href={PROFILE.phoneHref}>Phone</a>
             <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer">
               LinkedIn
             </a>
-            <a
-              href="https://apps.apple.com/id/app/axisnet/id497146073"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              AXISNet App Store
+            <a href={PROFILE.github} target="_blank" rel="noopener noreferrer">
+              GitHub
             </a>
           </div>
         </div>
@@ -263,23 +297,6 @@ export function App() {
           </button>
         ))}
       </nav>
-
-      <OwlGuideBar
-        activeChapter={activeChapter}
-        tourActive={tourActive}
-        isExpanded={owlExpanded}
-        mood={owlMood}
-        motionPaused={motionPaused}
-        customNote={customOwlNote}
-        onToggleExpand={() => {
-          setCustomOwlNote(null);
-          setOwlExpanded((prev) => !prev);
-        }}
-        onStartTour={handleStartTour}
-        onEndTour={handleEndTour}
-        onNavigate={navigateWithSpell}
-        onPokeOwl={handlePokeOwl}
-      />
 
       <SpellOverlay activeSpell={activeSpell} motionPaused={motionPaused} />
     </div>
