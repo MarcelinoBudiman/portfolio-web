@@ -9,8 +9,12 @@ export interface ChapterMeta {
   roman: string;
   label: string;
   spellName: string;
-  owlGreeting: string;
   tourNote: string;
+}
+
+export interface ProjectMetric {
+  value: string;
+  label: string;
 }
 
 export interface ProjectEntry {
@@ -22,7 +26,9 @@ export interface ProjectEntry {
   status: ProjectStatus;
   statusLabel: string;
   summary: string;
+  metrics?: ProjectMetric[];
   highlights: string[];
+  deepDive?: string[];
   stack: string[];
   storeUrl?: string;
   storeLabel?: string;
@@ -61,7 +67,6 @@ export interface CertificationEntry {
 export interface CraftPillar {
   id: string;
   title: string;
-  focus: string;
-  practice: string;
+  oneLiner: string;
   tools: string[];
 }

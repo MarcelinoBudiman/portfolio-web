@@ -8,12 +8,10 @@
   --accent-gold: #e6b35a;
   --accent-gold-ink: #0f1424;
   --optic-cyan: #5ce1e6;
-  --border-subtle: rgba(244, 237, 225, 0.16);
+  --border-subtle: rgba(244, 237, 225, 0.14);
   --border-strong: rgba(230, 179, 90, 0.45);
   --surface-overlay: rgba(15, 20, 36, 0.88);
   --shadow-elevated: 0 18px 40px rgba(5, 8, 18, 0.55);
-  --lantern-glow: rgba(230, 179, 90, 0.34);
-  --optic-glow: rgba(92, 225, 230, 0.38);
   color-scheme: dark;
 }
 
@@ -26,29 +24,20 @@
   --accent-gold: #8a5a12;
   --accent-gold-ink: #f6f0e4;
   --optic-cyan: #0d6e7a;
-  --border-subtle: rgba(30, 34, 48, 0.16);
+  --border-subtle: rgba(30, 34, 48, 0.14);
   --border-strong: rgba(138, 90, 18, 0.45);
   --surface-overlay: rgba(246, 240, 228, 0.92);
   --shadow-elevated: 0 14px 32px rgba(30, 34, 48, 0.14);
-  --lantern-glow: rgba(138, 90, 18, 0.22);
-  --optic-glow: rgba(13, 110, 122, 0.25);
   color-scheme: light;
 }
 
 :root {
   --font-display: 'Fraunces', Georgia, serif;
   --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
 
-  --space-xs: 0.5rem;
-  --space-sm: 0.875rem;
-  --space-md: 1.5rem;
-  --space-lg: 2.5rem;
-  --space-xl: 4rem;
-
-  --max-width: 1120px;
+  --max-width: 1080px;
 }
