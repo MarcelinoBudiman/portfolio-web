@@ -1,0 +1,230 @@
+.oculus-button {
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+}
+
+.oculus-frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.oculus-svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.oculus-mood-casting .oculus-staff {
+  transform: translateY(-7px) rotate(-6deg);
+  transform-origin: 140px 140px;
+  transition: transform 240ms ease;
+}
+
+.oculus-mood-casting .oculus-wing-left {
+  transform: rotate(10deg);
+  transform-origin: 48px 118px;
+  transition: transform 240ms ease;
+}
+
+.oculus-cast-ring {
+  transform-origin: 157px 82px;
+  animation: oculusSpin 0.65s linear infinite;
+}
+
+.oculus-still .oculus-cast-ring {
+  animation: none;
+}
+
+@keyframes oculusSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Spell Transition Overlay */
+.spell-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 45%, rgba(230, 179, 90, 0.14), rgba(15, 20, 36, 0.65) 70%);
+}
+
+.spell-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.spell-sigil-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.spell-svg {
+  overflow: visible;
+}
+
+.spell-caption {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: #f4ede1;
+  background: rgba(15, 20, 36, 0.88);
+  border: 1px solid rgba(230, 179, 90, 0.55);
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-sm);
+  letter-spacing: 0.03em;
+}
+
+/* Floating Owl Guide Dock */
+.owl-dock {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(4.85rem + env(safe-area-inset-bottom));
+  z-index: 50;
+  max-width: calc(100vw - 2rem);
+}
+
+.owl-perch-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 48px;
+  padding: 0.35rem 1rem 0.35rem 0.45rem;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border-strong);
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-elevated);
+}
+
+.owl-perch-trigger:hover {
+  border-color: var(--accent-gold);
+}
+
+.owl-card {
+  width: min(410px, calc(100vw - 2rem));
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: start;
+  padding: 0.95rem 1rem;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border-strong);
+  background-color: var(--bg-elevated);
+  box-shadow: var(--shadow-elevated);
+}
+
+.owl-card-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.owl-card-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.owl-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.owl-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.owl-step-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--optic-cyan);
+}
+
+.owl-dismiss-btn {
+  min-height: 36px;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.owl-dismiss-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.owl-speech {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.owl-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
+}
+
+.owl-action-btn {
+  min-height: 40px;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.owl-action-btn:hover:not(:disabled) {
+  border-color: var(--accent-gold);
+}
+
+.owl-action-primary {
+  background: var(--accent-gold);
+  color: var(--accent-gold-ink);
+  border-color: var(--accent-gold);
+}
+
+@media (min-width: 960px) {
+  .owl-dock {
+    right: 1.5rem;
+    bottom: 1.5rem;
+  }
+}
