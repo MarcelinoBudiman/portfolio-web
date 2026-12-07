@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export type OwlMood = 'idle' | 'walking' | 'flying' | 'casting';
+export type OwlMood = 'idle' | 'walking' | 'flying' | 'raising' | 'casting';
 
 interface OculusOwlProps {
   mood: OwlMood;
@@ -105,20 +105,20 @@ export function OculusOwl({
           <circle
             cx="157"
             cy="82"
-            r={mood === 'casting' ? 29 : 20}
+            r={mood === 'casting' ? 32 : mood === 'raising' ? 26 : 20}
             fill="url(#lanternGlowGrad)"
             className="oculus-lantern-halo"
           />
           <path d="M150 73 H164 L162 91 H152 Z" fill="#FFE29E" stroke="#C89B54" strokeWidth="2" />
           <path d="M153 70 H161 L164 73 H150 Z" fill="#C89B54" />
           <line x1="157" y1="73" x2="157" y2="91" stroke="#B58942" strokeWidth="1.2" />
-          {(mood === 'casting' || mood === 'flying') && (
+          {(mood === 'casting' || mood === 'raising' || mood === 'flying') && (
             <circle
               cx="157"
               cy="82"
-              r="22"
+              r={mood === 'casting' ? 26 : 22}
               stroke="#5CE1E6"
-              strokeWidth="1.4"
+              strokeWidth="1.5"
               strokeDasharray="4 4"
               className="oculus-cast-ring"
             />

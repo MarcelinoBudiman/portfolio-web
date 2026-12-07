@@ -125,6 +125,8 @@ button:disabled,
   display: inline-flex;
   align-items: baseline;
   gap: 0.5rem;
+  white-space: nowrap;
+  flex-shrink: 0;
   background: none;
   border: none;
   padding: 0.25rem 0;
@@ -195,6 +197,7 @@ button:disabled,
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
+  white-space: nowrap;
   min-width: 44px;
   min-height: 44px;
   padding: 0.45rem 0.8rem;
