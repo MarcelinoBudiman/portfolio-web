@@ -180,16 +180,19 @@
   }
 }
 
-/* Spell Transition Overlay */
-.spell-overlay {
+/* Cinematic Spell Backdrop (darkens & blurs page while Oculus flies to center and casts) */
+.spell-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 90;
-  pointer-events: none;
+  z-index: 88;
+  pointer-events: auto;
+  cursor: wait;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 50% 45%, rgba(230, 179, 90, 0.14), rgba(15, 20, 36, 0.65) 70%);
+  background: radial-gradient(circle at 50% 44%, rgba(230, 179, 90, 0.16), rgba(8, 12, 24, 0.78) 68%);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
 }
 
 .spell-canvas {
@@ -197,29 +200,63 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  pointer-events: none;
 }
 
-.spell-sigil-stage {
+.spell-center-stage {
   position: relative;
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.spell-sigil-stage {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .spell-svg {
   overflow: visible;
 }
 
+.spell-hold-prompt {
+  position: fixed;
+  top: calc(44% + 92px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  text-align: center;
+  max-width: calc(100vw - 2rem);
+}
+
 .spell-caption {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 0.98rem;
+  font-size: 1.05rem;
   color: #f4ede1;
-  background: rgba(15, 20, 36, 0.9);
+  background: rgba(15, 20, 36, 0.92);
   border: 1px solid rgba(230, 179, 90, 0.55);
-  padding: 0.35rem 0.95rem;
+  padding: 0.42rem 1.1rem;
   border-radius: 999px;
+}
+
+.spell-subhint {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  color: #e6dfd2;
+  letter-spacing: 0.01em;
 }
 
 /* Roaming Oculus Stage Companion (Desktop, strictly bounded to owl footprint) */
