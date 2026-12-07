@@ -137,10 +137,11 @@ button:disabled,
 }
 
 .brand-sigil {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--optic-cyan);
-  letter-spacing: 0.04em;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--accent-gold);
 }
 
 .desktop-nav {
@@ -177,8 +178,9 @@ button:disabled,
 }
 
 .nav-roman {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.82rem;
   color: var(--accent-gold);
 }
 
@@ -322,8 +324,9 @@ button:disabled,
 }
 
 .mobile-nav-roman {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.78rem;
   color: var(--accent-gold);
 }
 
