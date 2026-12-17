@@ -149,34 +149,51 @@ button:disabled,
 .desktop-nav {
   display: none;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
 }
 
 .nav-chapter-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   min-height: 44px;
-  padding: 0.5rem 0.9rem;
-  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
   font-family: var(--font-body);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 500;
-  transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease;
+  transition: color 180ms ease;
 }
 
 .nav-chapter-btn:hover {
   color: var(--text-primary);
-  background-color: var(--bg-surface);
 }
 
 .nav-chapter-btn[aria-current='page'] {
   color: var(--text-primary);
-  border-color: var(--border-strong);
+}
+
+.nav-active-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
   background-color: var(--bg-surface);
+  z-index: 0;
+}
+
+.nav-roman,
+.nav-label {
+  position: relative;
+  z-index: 1;
 }
 
 .nav-roman {
@@ -223,13 +240,18 @@ button:disabled,
   display: none;
 }
 
-/* Main Stage */
+/* Main Stage & Architectural Editorial Rails */
 .chapter-main {
   flex: 1;
   width: 100%;
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 1.75rem 1.25rem calc(6.5rem + env(safe-area-inset-bottom));
+  padding: 0 1rem calc(5.5rem + env(safe-area-inset-bottom));
+  position: relative;
+}
+
+.editorial-rails {
+  padding: 1.75rem 0.25rem 2.25rem;
   position: relative;
 }
 
@@ -295,9 +317,9 @@ button:disabled,
   bottom: 0;
   z-index: 45;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.25rem;
-  padding: 0.45rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.2rem;
+  padding: 0.45rem 0.35rem calc(0.5rem + env(safe-area-inset-bottom));
   background-color: var(--bg-elevated);
   border-top: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-elevated);
@@ -316,7 +338,7 @@ button:disabled,
   background: transparent;
   color: var(--text-muted);
   font-family: var(--font-body);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 500;
 }
 
@@ -333,21 +355,152 @@ button:disabled,
   color: var(--accent-gold);
 }
 
-/* Footer */
+/* Atmospheric Flicker-Canvas Footer */
 .site-footer {
+  position: relative;
+  overflow: hidden;
   border-top: 1px solid var(--border-subtle);
-  padding: 1.5rem 1.25rem calc(5.75rem + env(safe-area-inset-bottom));
-  background-color: var(--bg-canvas);
+  padding: 2.5rem 1.25rem calc(5.75rem + env(safe-area-inset-bottom));
+  background-color: var(--bg-surface);
 }
 
-.footer-inner {
+.arcane-footer-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.arcane-footer-inner {
+  position: relative;
+  z-index: 1;
   max-width: var(--max-width);
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.arcane-footer-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.arcane-footer-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 560px;
+}
+
+.availability-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  align-self: flex-start;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.availability-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--optic-cyan);
+  box-shadow: 0 0 0 3px var(--cyan-glow);
+}
+
+.arcane-footer-heading {
+  font-size: clamp(1.65rem, 4vw, 2.5rem);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.foot-big-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 54px;
+  padding: 0.7rem 0.8rem 0.7rem 1.45rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent-gold);
+  background-color: var(--accent-gold);
+  color: var(--accent-gold-ink);
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: filter 180ms ease, transform 160ms ease;
+}
+
+.foot-big-cta:hover {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+}
+
+.foot-big-arrow {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--accent-gold-ink);
+  color: var(--accent-gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  transition: transform 220ms ease;
+}
+
+.foot-big-cta:hover .foot-big-arrow {
+  transform: rotate(45deg);
+}
+
+.footer-bottom-bar {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
   font-size: 0.88rem;
   color: var(--text-muted);
+}
+
+.footer-meta-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.footer-colophon-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.2rem 0;
+  border: none;
+  background: transparent;
+  color: var(--accent-gold);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.9rem;
+  text-align: left;
+  transition: opacity 160ms ease;
+}
+
+.footer-colophon-btn:hover {
+  opacity: 0.85;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .footer-links {
@@ -369,10 +522,21 @@ button:disabled,
   }
 
   .chapter-main {
-    padding: 2.5rem 2rem calc(7rem + env(safe-area-inset-bottom));
+    padding: 0 1.5rem calc(6.25rem + env(safe-area-inset-bottom));
   }
 
-  .footer-inner {
+  .editorial-rails {
+    padding: 2.5rem 2rem 3rem;
+    border-left: 1px solid var(--rail-line);
+    border-right: 1px solid var(--rail-line);
+  }
+
+  .arcane-footer-cta {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .footer-bottom-bar {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -390,11 +554,15 @@ button:disabled,
   }
 
   .chapter-main {
-    padding: 3rem 2rem 4.5rem;
+    padding: 0 2rem;
+  }
+
+  .editorial-rails {
+    padding: 3rem 2.75rem 4rem;
   }
 
   .site-footer {
-    padding: 1.75rem 2rem;
+    padding: 3.25rem 2rem 2.25rem;
   }
 }
 

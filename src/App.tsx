@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CHAPTERS, PROFILE } from './data/portfolio';
+import { CHAPTERS } from './data/portfolio';
 import type { ChapterId, ThemeMode } from './types/portfolio';
 import { SpellOverlay } from './components/SpellOverlay';
 import { FlyingOculus, type SpellStage } from './components/FlyingOculus';
+import { ArcaneFooter } from './components/ArcaneFooter';
 import type { OwlMood } from './components/OculusOwl';
 import { SanctumChapter } from './chapters/SanctumChapter';
 import { GrimoireChapter } from './chapters/GrimoireChapter';
 import { ChronicleChapter } from './chapters/ChronicleChapter';
 import { ArcanaChapter } from './chapters/ArcanaChapter';
 import { OwleryChapter } from './chapters/OwleryChapter';
+import { ForgeChapter } from './chapters/ForgeChapter';
 
 const OWL_POKE_NOTES = [
   '99.99% crash-free sessions on AXISNet. My optic lens approves.',
@@ -187,18 +189,33 @@ export function App() {
           </button>
 
           <nav className="desktop-nav" aria-label="Primary chapters">
-            {CHAPTERS.map((chapter) => (
-              <button
-                key={chapter.id}
-                type="button"
-                className="nav-chapter-btn"
-                aria-current={activeChapter === chapter.id ? 'page' : undefined}
-                onClick={() => navigateWithSpell(chapter.id)}
-              >
-                <span className="nav-roman">{chapter.roman}</span>
-                <span>{chapter.label}</span>
-              </button>
-            ))}
+            {CHAPTERS.map((chapter) => {
+              const isActive = activeChapter === chapter.id;
+              return (
+                <button
+                  key={chapter.id}
+                  type="button"
+                  className="nav-chapter-btn"
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => navigateWithSpell(chapter.id)}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="active-chapter-pill"
+                      className="nav-active-pill"
+                      transition={
+                        motionPaused
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 420, damping: 34 }
+                      }
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="nav-roman">{chapter.roman}</span>
+                  <span className="nav-label">{chapter.label}</span>
+                </button>
+              );
+            })}
           </nav>
 
           <div className="header-controls">
@@ -264,51 +281,42 @@ export function App() {
       />
 
       <main id="chapter-stage" className="chapter-main" tabIndex={-1}>
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeChapter}
-            initial={motionPaused ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={motionPaused ? undefined : { opacity: 0, y: -8 }}
-            transition={{ duration: motionPaused ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {activeChapter === 'sanctum' && (
-              <SanctumChapter
-                mood={owlMood}
-                motionPaused={motionPaused}
-                onStartTour={handleStartTour}
-                onNavigate={navigateWithSpell}
-                onPokeOwl={handlePokeOwl}
-              />
-            )}
-            {activeChapter === 'grimoire' && <GrimoireChapter />}
-            {activeChapter === 'chronicle' && <ChronicleChapter />}
-            {activeChapter === 'arcana' && <ArcanaChapter />}
-            {activeChapter === 'owlery' && <OwleryChapter />}
-          </motion.div>
-        </AnimatePresence>
+        <div className="editorial-rails">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeChapter}
+              initial={motionPaused ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={motionPaused ? undefined : { opacity: 0, y: -8 }}
+              transition={{ duration: motionPaused ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {activeChapter === 'sanctum' && (
+                <SanctumChapter
+                  mood={owlMood}
+                  motionPaused={motionPaused}
+                  onStartTour={handleStartTour}
+                  onNavigate={navigateWithSpell}
+                  onPokeOwl={handlePokeOwl}
+                />
+              )}
+              {activeChapter === 'grimoire' && (
+                <GrimoireChapter reducedMotion={motionPaused} />
+              )}
+              {activeChapter === 'chronicle' && <ChronicleChapter />}
+              {activeChapter === 'arcana' && <ArcanaChapter />}
+              {activeChapter === 'owlery' && <OwleryChapter />}
+              {activeChapter === 'forge' && <ForgeChapter motionPaused={motionPaused} />}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </main>
 
-      <footer className="site-footer">
-        <div className="footer-inner">
-          <p>
-            {PROFILE.name} · {PROFILE.role} · {PROFILE.location}
-          </p>
-          <div className="footer-links">
-            <a href={PROFILE.whatsappHref} target="_blank" rel="noopener noreferrer">
-              WhatsApp
-            </a>
-            <a href={`mailto:${PROFILE.email}`}>Email</a>
-            <a href={PROFILE.phoneHref}>Phone</a>
-            <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer">
-              LinkedIn
-            </a>
-            <a href={PROFILE.github} target="_blank" rel="noopener noreferrer">
-              GitHub
-            </a>
-          </div>
-        </div>
-      </footer>
+      <ArcaneFooter
+        activeChapter={activeChapter}
+        theme={theme}
+        motionPaused={motionPaused}
+        onNavigate={navigateWithSpell}
+      />
 
       <nav className="mobile-bottom-nav" aria-label="Mobile chapters">
         {CHAPTERS.map((chapter) => (
