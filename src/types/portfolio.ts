@@ -1,4 +1,4 @@
-export type ChapterId = 'sanctum' | 'grimoire' | 'chronicle' | 'arcana' | 'owlery';
+export type ChapterId = 'sanctum' | 'grimoire' | 'chronicle' | 'arcana' | 'owlery' | 'forge';
 
 export type ThemeMode = 'midnight' | 'parchment';
 
@@ -69,4 +69,37 @@ export interface CraftPillar {
   title: string;
   oneLiner: string;
   tools: string[];
+}
+
+export interface ForgeSlide {
+  src: string;
+  title: string;
+  caption: string;
+}
+
+export interface ForgeLink {
+  label: string;
+  href: string;
+  primary?: boolean;
+}
+
+export interface ForgeProject {
+  id: string;
+  index: string;
+  name: string;
+  category: string;
+  statusLabel: string;
+  summary: string;
+  processNotes: string[];
+  stack: string[];
+  featured?: boolean;
+  slides?: ForgeSlide[];
+  video?: {
+    src: string;
+    poster: string;
+    aspect: 'vertical' | 'landscape';
+    caption: string;
+  };
+  links?: ForgeLink[];
+  availabilityNote?: string;
 }
