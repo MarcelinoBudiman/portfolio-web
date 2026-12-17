@@ -4,6 +4,7 @@ import type {
   CraftPillar,
   EducationEntry,
   ExperienceEntry,
+  ForgeProject,
   ProjectEntry,
 } from '../types/portfolio';
 
@@ -60,7 +61,7 @@ export const CHAPTERS: ChapterMeta[] = [
     label: 'Arcana',
     spellName: 'Constellation',
     tourNote:
-      'SwiftUI rejuvenation, reactive streams, DXP SDK adapters, and Flutter host readiness.',
+      'SwiftUI rejuvenation, reactive streams, 3rd Party SDK Integration, and Flutter host readiness.',
   },
   {
     id: 'owlery',
@@ -69,6 +70,14 @@ export const CHAPTERS: ChapterMeta[] = [
     spellName: 'Wax-Seal Dispatch',
     tourNote:
       'We made it! Reach Marcelino on WhatsApp, email, phone, LinkedIn, or GitHub right here.',
+  },
+  {
+    id: 'forge',
+    roman: 'VI',
+    label: 'Forge',
+    spellName: 'Arcane Forge',
+    tourNote:
+      'Beyond Swift: this portfolio, ResiCrop, Spirit Forge RNG, BukanFiksi, and StackBench were all brought to life through AI direction.',
   },
 ];
 
@@ -95,11 +104,11 @@ export const PROJECTS: ProjectEntry[] = [
     ],
     deepDive: [
       'Fixed memory leaks and reduced unsafe force unwraps to reach 99.99% crash-free sessions.',
-      'Unified MoEngage and Firebase into a single DXP source via the DXP SDK + Adapter Pattern.',
+      'Unified MoEngage and Firebase into a single source via 3rd Party SDK Integration and the Adapter Pattern.',
       'Added Lottie animations for ALifeTime (Loyalty) and prepared the native host app for Flutter modules.',
       'Prepared pre-production UAT environments across release cycles.',
     ],
-    stack: ['Swift', 'SwiftUI', 'UIKit', 'RxSwift', 'DXP Adapter', 'Lottie', 'Flutter Host'],
+    stack: ['Swift', 'SwiftUI', 'UIKit', 'RxSwift', '3rd Party SDK Integration', 'Lottie', 'Flutter Host'],
     storeUrl: 'https://apps.apple.com/id/app/axisnet/id497146073',
     storeLabel: 'Open on App Store',
   },
@@ -182,9 +191,9 @@ export const EXPERIENCES: ExperienceEntry[] = [
     achievements: [
       'Raised crash-free sessions from 99.55% to 99.99% and introduced unit tests.',
       'Launched 5 features on time; Minta Bayarin QRIS lifted non-popular SKUs into Top 10 sales, Playground reached 90% DAU.',
-      'Leading SwiftUI rejuvenation, DXP Adapter Pattern migration, Lottie loyalty animations, and Flutter host prep.',
+      'Leading SwiftUI rejuvenation, 3rd Party SDK Integration via Adapter Pattern, Lottie loyalty animations, and Flutter host prep.',
     ],
-    stack: ['Swift', 'SwiftUI', 'UIKit', 'RxSwift', 'DXP SDK', 'Lottie'],
+    stack: ['Swift', 'SwiftUI', 'UIKit', 'RxSwift', '3rd Party SDK Integration', 'Lottie'],
   },
   {
     id: 'healstation',
@@ -271,13 +280,181 @@ export const CRAFT_PILLARS: CraftPillar[] = [
   {
     id: 'sdk-integration',
     title: 'SDK Adapters & Hybrid Host',
-    oneLiner: 'Wrapping vendor migrations (MoEngage/Firebase to DXP) in clean adapters and preparing Flutter hosts.',
-    tools: ['Adapter Pattern', 'DXP SDK', 'Firebase', 'MoEngage', 'Flutter Host'],
+    oneLiner: 'Wrapping vendor and analytics SDK migrations (MoEngage, Firebase) in clean adapters and preparing Flutter hosts.',
+    tools: ['Adapter Pattern', '3rd Party SDK Integration', 'Firebase', 'MoEngage', 'Flutter Host'],
   },
   {
     id: 'delivery-collaboration',
     title: 'Product & Team Delivery',
     oneLiner: 'Translating business backlogs into clear technical specs, UAT builds, and on-time releases.',
     tools: ['Git', 'SCRUM', 'Crashlytics', 'Remote Config', 'Indonesian & English'],
+  },
+];
+
+export const AI_FORGE_INTRO = {
+  eyebrow: 'Chapter VI · AI-Directed Builds',
+  title: 'The Forge',
+  headline: 'iOS is my craft. AI is my force multiplier.',
+  lede:
+    'I do not write React, Next.js, Luau, or Remotion full-time, yet I architected and shipped this entire portfolio plus web micro-utilities, Roblox game systems, and automated video pipelines by directing AI with production engineering rigor.',
+  pillars: [
+    { value: '100% AI', label: 'Portfolio code directed from spec to deploy' },
+    { value: '5 Stacks', label: 'React, Next.js, Luau, Remotion, n8n' },
+    { value: '0 Shortcuts', label: 'WCAG AA, git branches, real builds' },
+  ],
+};
+
+export const AI_FORGE_PROJECTS: ForgeProject[] = [
+  {
+    id: 'portfolio-web',
+    index: '01',
+    name: 'This Portfolio (Living Grimoire)',
+    category: 'Meta Build · Personal Site',
+    statusLabel: 'Built 100% via AI Direction',
+    featured: true,
+    summary:
+      'Every component, animation, theme token, and interaction on this site was directed by me through AI agents, turning an editorial concept into a production React web app outside my daily Swift stack.',
+    processNotes: [
+      'Authored a strict design spec, typography rules (Fraunces + Plus Jakarta Sans), and dual WCAG AA themes (Midnight Study & Daylight Parchment).',
+      'Iterated on Oculus viewport clamping, <2s text-dodge roaming, and 4-beat spell choreography through structured git feature branches.',
+      'Reverse-engineered top editorial layouts to refine the architectural rails, orbital hero, marquee, and 24fps flicker-canvas footer.',
+    ],
+    stack: ['React 19', 'TypeScript', 'Vite 6', 'Framer Motion', 'HTML5 Canvas', 'SVG', 'GitHub Pages'],
+    links: [
+      {
+        label: 'View Source on GitHub',
+        href: 'https://github.com/MarcelinoBudiman/portfolio-web',
+        primary: true,
+      },
+    ],
+  },
+  {
+    id: 'bukanfiksi',
+    index: '02',
+    name: 'BukanFiksi (@bukanfiksi.id)',
+    category: 'AI Video Studio · Short-Form Anthology',
+    statusLabel: 'Live on Instagram Reels',
+    summary:
+      'Indonesian emotional storytelling anthology turning real-world stories into 30-60s vertical reels with Gemini TTS voiceovers, ambient soundscapes, and frame-synced Remotion motion.',
+    processNotes: [
+      'Audio-first pipeline: Gemini 3.8 TTS narration + real Indonesian ambient soundscapes synced to timings.json.',
+      'Frame-accurate 9:16 (1080x1920) vertical rendering in Remotion with cross-platform safe zones for Reels, TikTok, and Shorts.',
+    ],
+    stack: ['Remotion', 'Gemini TTS', 'Python', 'FFmpeg', 'Instagram Reels', 'YouTube Shorts'],
+    video: {
+      src: './forge/bukanfiksi/reel-sample.mp4',
+      poster: './forge/bukanfiksi/cover.png',
+      aspect: 'vertical',
+      caption: 'Episode 002 · Transferan Terakhir Bapak (9:16 IG Reel)',
+    },
+    links: [
+      {
+        label: 'Follow @bukanfiksi.id',
+        href: 'https://www.instagram.com/bukanfiksi.id/',
+        primary: true,
+      },
+      {
+        label: 'Watch Reel on Instagram',
+        href: 'https://www.instagram.com/reel/DhBH0HgBpkX/',
+      },
+    ],
+  },
+  {
+    id: 'stackbench',
+    index: '03',
+    name: 'StackBench ID',
+    category: 'AI Workflow Lab · YouTube & Digital Vault',
+    statusLabel: 'Live on YouTube & Lynk.id',
+    summary:
+      'Field-tested AI and automation workflow channel sharing real VPS cost receipts, self-hosted n8n blueprints, WhatsApp AI bots, and ready-to-run configs.',
+    processNotes: [
+      'Built a 4-worker AI production pipeline (research packager, script writer, Remotion video producer, and distributor).',
+      'Published downloadable Docker Compose, Caddyfile, and n8n JSON workflow packs via Lynk.id.',
+    ],
+    stack: ['n8n', 'Docker', 'Caddy', 'Remotion', 'Multi-Agent Workers', 'Lynk.id'],
+    video: {
+      src: './forge/stackbench/demo.mp4',
+      poster: './forge/stackbench/poster.png',
+      aspect: 'vertical',
+      caption: 'Episode 02 Short · Self-Hosted n8n WhatsApp AI Bot',
+    },
+    links: [
+      {
+        label: 'Open Lynk.id Vault',
+        href: 'https://lynk.id/stackbench',
+        primary: true,
+      },
+      {
+        label: 'Watch on YouTube',
+        href: 'https://www.youtube.com/watch?v=mLR2ort6EZE',
+      },
+    ],
+  },
+  {
+    id: 'spirit-forge-rng',
+    index: '04',
+    name: 'Spirit Forge RNG',
+    category: 'Roblox Game Prototype · FantasyTaleStudio',
+    statusLabel: 'Interactive Asset & Pipeline Showcase',
+    summary:
+      'Cultivation-themed Roblox RNG game architecture engineered in Luau via Rojo and Rokit, paired with a complete custom-forged blade art and UI icon pipeline.',
+    processNotes: [
+      'Structured server/client DataModel architecture in typed Luau managed with Rojo 7.7 and Rokit.',
+      'Designed tiered blade rarities (Mortal through Primordial), transparent HUD icons, and 3D forge island concepts via AI art direction.',
+    ],
+    stack: ['Roblox Luau', 'Rojo 7.7', 'Rokit', 'Game Economy', 'AI Asset Pipeline'],
+    slides: [
+      {
+        src: './forge/roblox/spirit_forge_3d_concept.png',
+        title: 'Spirit Forge 3D Island Concept',
+        caption: 'World moodboard and central forge arena concept for FantasyTaleStudio.',
+      },
+      {
+        src: './forge/roblox/primordial_blade.png',
+        title: 'Primordial Blade (Mythic Tier)',
+        caption: 'Top-rarity forged sword art generated and refined for in-game RNG pulls.',
+      },
+      {
+        src: './forge/roblox/celestial_blade.png',
+        title: 'Celestial Blade',
+        caption: 'High-tier astral blade design with luminous edge detailing.',
+      },
+      {
+        src: './forge/roblox/immortal_blade.png',
+        title: 'Immortal Blade',
+        caption: 'Endgame cultivation sword crafted for late-progression milestones.',
+      },
+      {
+        src: './forge/roblox/heaven_blade.png',
+        title: 'Heaven Blade',
+        caption: 'Rare tier sword balancing silhouette readability at small icon sizes.',
+      },
+      {
+        src: './forge/roblox/mystic_blade.png',
+        title: 'Mystic Blade',
+        caption: 'Mid-tier forged weapon bridging early drops and endgame rarities.',
+      },
+      {
+        src: './forge/roblox/fantasytalestudio-group-icon.png',
+        title: 'FantasyTaleStudio Emblem',
+        caption: 'Studio group icon and visual identity backing the Rojo project.',
+      },
+    ],
+    availabilityNote: 'Playable Rojo build in active studio development.',
+  },
+  {
+    id: 'resicrop',
+    index: '05',
+    name: 'ResiCrop',
+    category: 'Web Micro-Utility · Free-Tool SaaS',
+    statusLabel: 'Next.js 16 Micro-Tool',
+    summary:
+      'Zero-login browser utility that crops marketplace shipping labels into thermal-printer-ready PDFs directly client-side, built to solve a daily Indonesian seller pain point.',
+    processNotes: [
+      'Engineered client-side PDF parsing and cropping with pdf-lib and pdfjs-dist so seller data stays fast and private.',
+      'Verified core label-cropping logic with Vitest and React Testing Library on Next.js 16 + Tailwind 4.',
+    ],
+    stack: ['Next.js 16', 'React 19', 'Tailwind 4', 'pdf-lib', 'pdfjs-dist', 'Vitest'],
+    availabilityNote: 'Client-side web utility built under the Free-Tool Micro-Utility initiative.',
   },
 ];
