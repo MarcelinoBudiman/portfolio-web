@@ -49,8 +49,12 @@ export function OwleryChapter() {
 
   return (
     <section className="chapter-owlery" aria-labelledby="owlery-heading">
-      <header className="chapter-header">
-        <p className="eyebrow">Chapter V · Contact</p>
+      <header className="chapter-header editorial-header">
+        <div className="eyebrow-row">
+          <span className="band-dash" aria-hidden="true" />
+          <p className="eyebrow">Chapter V &middot; Contact</p>
+          <span className="band-dash" aria-hidden="true" />
+        </div>
         <h1 id="owlery-heading" className="chapter-title">
           The Owlery
         </h1>

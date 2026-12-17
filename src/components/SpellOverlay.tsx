@@ -215,6 +215,28 @@ export function SpellOverlay({
                       <path d="M74 86 L100 108 L126 86 M74 86 H126 V118 H74 Z" stroke="#F4EDE1" strokeWidth="2" fill="none" />
                     </svg>
                   )}
+
+                  {pendingSpell === 'forge' && (
+                    <svg viewBox="0 0 200 200" width="220" height="220" className="spell-svg">
+                      <polygon
+                        points="100,24 166,62 166,138 100,176 34,138 34,62"
+                        stroke="#E6B35A"
+                        strokeWidth="2.4"
+                        fill="rgba(230,179,90,0.12)"
+                      />
+                      <polygon
+                        points="100,48 145,74 145,126 100,152 55,126 55,74"
+                        stroke="#5CE1E6"
+                        strokeWidth="1.6"
+                        strokeDasharray="5 4"
+                        fill="none"
+                      />
+                      <path
+                        d="M100 66 L108 92 L134 100 L108 108 L100 134 L92 108 L66 100 L92 92 Z"
+                        fill="#E6B35A"
+                      />
+                    </svg>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>

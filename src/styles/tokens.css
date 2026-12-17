@@ -10,7 +10,11 @@
   --optic-cyan: #5ce1e6;
   --border-subtle: rgba(244, 237, 225, 0.14);
   --border-strong: rgba(230, 179, 90, 0.45);
-  --surface-overlay: rgba(15, 20, 36, 0.88);
+  --rail-line: rgba(244, 237, 225, 0.09);
+  --rail-dash: rgba(230, 179, 90, 0.34);
+  --surface-overlay: rgba(15, 20, 36, 0.86);
+  --surface-glow: rgba(230, 179, 90, 0.08);
+  --cyan-glow: rgba(92, 225, 230, 0.12);
   --shadow-elevated: 0 18px 40px rgba(5, 8, 18, 0.55);
   color-scheme: dark;
 }
@@ -26,7 +30,11 @@
   --optic-cyan: #0d6e7a;
   --border-subtle: rgba(30, 34, 48, 0.14);
   --border-strong: rgba(138, 90, 18, 0.45);
-  --surface-overlay: rgba(246, 240, 228, 0.92);
+  --rail-line: rgba(30, 34, 48, 0.1);
+  --rail-dash: rgba(138, 90, 18, 0.34);
+  --surface-overlay: rgba(246, 240, 228, 0.9);
+  --surface-glow: rgba(138, 90, 18, 0.07);
+  --cyan-glow: rgba(13, 110, 122, 0.1);
   --shadow-elevated: 0 14px 32px rgba(30, 34, 48, 0.14);
   color-scheme: light;
 }
@@ -39,5 +47,5 @@
   --radius-md: 14px;
   --radius-lg: 20px;
 
-  --max-width: 1080px;
+  --max-width: 1140px;
 }
