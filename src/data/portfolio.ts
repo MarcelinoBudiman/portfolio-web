@@ -395,9 +395,9 @@ export const AI_FORGE_PROJECTS: ForgeProject[] = [
     stack: ['Remotion', 'Gemini TTS', 'Python', 'FFmpeg', 'Instagram Reels', 'YouTube Shorts'],
     video: {
       src: './forge/bukanfiksi/reel-sample.mp4',
-      poster: './forge/bukanfiksi/cover.png',
+      poster: './forge/bukanfiksi/cover.jpg',
       aspect: 'vertical',
-      caption: 'Episode 002 · Transferan Terakhir Bapak (9:16 IG Reel)',
+      caption: 'Episode 009 · Parkir Depan Pagar (Most Engaged 9:16 Reel)',
     },
     links: [
       {
@@ -407,38 +407,42 @@ export const AI_FORGE_PROJECTS: ForgeProject[] = [
       },
       {
         label: 'Watch Reel on Instagram',
-        href: 'https://www.instagram.com/reel/DhBH0HgBpkX/',
+        href: 'https://www.instagram.com/reel/DhV0RzSBYSj/',
+      },
+      {
+        label: 'Watch on YouTube Shorts',
+        href: 'https://youtube.com/shorts/yoEvZWF9FMw',
       },
     ],
   },
   {
     id: 'stackbench',
     index: '03',
-    name: 'StackBench ID',
-    category: 'AI Workflow Lab · YouTube & Digital Vault',
+    name: 'RevisiDulu (formerly StackBench ID)',
+    category: 'AI Workflow Lab · YouTube Shorts, Reels & Digital Vault',
     statusLabel: 'Live on YouTube & Lynk.id',
     summary:
-      'Field-tested AI and automation workflow channel sharing real VPS cost receipts, self-hosted n8n blueprints, WhatsApp AI bots, and ready-to-run configs.',
+      'Field-tested AI productivity and automation channel (rebranded from StackBench ID) sharing free tool swaps, prompt breakdowns, n8n blueprints, and ready-to-run configs.',
     processNotes: [
-      'Built a 4-worker AI production pipeline (research packager, script writer, Remotion video producer, and distributor).',
-      'Published downloadable Docker Compose, Caddyfile, and n8n JSON workflow packs via Lynk.id.',
+      'Built an automated AI production pipeline covering research, Gemini TTS narration, word-synced captions, and Remotion rendering.',
+      'RevisiDulu episodes publish daily on YouTube Shorts, Instagram Reels, and Facebook Reels; original StackBench n8n packs remain on Lynk.id.',
     ],
-    stack: ['n8n', 'Docker', 'Caddy', 'Remotion', 'Multi-Agent Workers', 'Lynk.id'],
+    stack: ['Remotion', 'Gemini TTS', 'n8n', 'Docker', 'Multi-Agent Workers', 'Lynk.id'],
     video: {
       src: './forge/stackbench/demo.mp4',
-      poster: './forge/stackbench/poster.png',
+      poster: './forge/stackbench/poster.jpg',
       aspect: 'vertical',
-      caption: 'Episode 02 Short · Self-Hosted n8n WhatsApp AI Bot',
+      caption: 'RevisiDulu Ep 12 · 5 Free Work App Swaps (9:16 Short)',
     },
     links: [
       {
-        label: 'Open Lynk.id Vault',
-        href: 'https://lynk.id/stackbench',
+        label: 'Watch Latest Short',
+        href: 'https://youtube.com/shorts/yWNsnhk4v7c',
         primary: true,
       },
       {
-        label: 'Watch on YouTube',
-        href: 'https://www.youtube.com/watch?v=mLR2ort6EZE',
+        label: 'Open Lynk.id Vault',
+        href: 'https://lynk.id/stackbench',
       },
     ],
   },
