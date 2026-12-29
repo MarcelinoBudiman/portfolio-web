@@ -224,7 +224,7 @@ export function SanctumChapter({
               <span className="portal-roman">{chapter.roman}</span>
               <span className="portal-text">
                 <strong>{chapter.label}</strong>
-                <small>{chapter.spellName}</small>
+                <small>{chapter.themeName}</small>
               </span>
               <span className="portal-arrow" aria-hidden="true">
                 &#8594;
