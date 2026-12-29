@@ -5,6 +5,7 @@ import type {
   EducationEntry,
   ExperienceEntry,
   ForgeProject,
+  OpenSourceSkill,
   ProjectEntry,
 } from '../types/portfolio';
 
@@ -34,15 +35,19 @@ export const CHAPTERS: ChapterMeta[] = [
   {
     id: 'sanctum',
     roman: 'I',
-    label: 'Sanctum',
+    label: 'Home',
+    shortLabel: 'Home',
+    themeName: 'The Sanctum',
     spellName: 'Lantern Starlight',
     tourNote:
-      'Welcome! I am Oculus. Follow me across Marcelino\'s iOS work, starting with his flagship apps.',
+      'Welcome! I am Oculus. Follow me across Marcelino\'s iOS portfolio, starting with his flagship apps.',
   },
   {
     id: 'grimoire',
     roman: 'II',
-    label: 'Grimoire',
+    label: 'Portfolio',
+    shortLabel: 'Work',
+    themeName: 'The Grimoire',
     spellName: 'Arcane Portal',
     tourNote:
       'AXISNet is the centerpiece: 99.99% crash-free stability, Top 10 SKU sales via QRIS, and SwiftUI rejuvenation.',
@@ -50,7 +55,9 @@ export const CHAPTERS: ChapterMeta[] = [
   {
     id: 'chronicle',
     roman: 'III',
-    label: 'Chronicle',
+    label: 'Experience',
+    shortLabel: 'Career',
+    themeName: 'The Chronicle',
     spellName: 'Parchment Unfurl',
     tourNote:
       'From XL Axiata and Healstation to Apple Developer Academy and mentoring six BINUS peers past a 3.0 GPA.',
@@ -58,15 +65,19 @@ export const CHAPTERS: ChapterMeta[] = [
   {
     id: 'arcana',
     roman: 'IV',
-    label: 'Arcana',
+    label: 'Skills',
+    shortLabel: 'Skills',
+    themeName: 'The Arcana',
     spellName: 'Constellation',
     tourNote:
-      'SwiftUI rejuvenation, reactive streams, 3rd Party SDK Integration, and Flutter host readiness.',
+      'SwiftUI rejuvenation, reactive streams, 3rd Party SDK Integration, Flutter host readiness, and open-source AI skills.',
   },
   {
     id: 'owlery',
     roman: 'V',
-    label: 'Owlery',
+    label: 'Contact',
+    shortLabel: 'Contact',
+    themeName: 'The Owlery',
     spellName: 'Wax-Seal Dispatch',
     tourNote:
       'We made it! Reach Marcelino on WhatsApp, email, phone, LinkedIn, or GitHub right here.',
@@ -74,10 +85,12 @@ export const CHAPTERS: ChapterMeta[] = [
   {
     id: 'forge',
     roman: 'VI',
-    label: 'Forge',
+    label: 'AI Lab',
+    shortLabel: 'AI Lab',
+    themeName: 'The Forge',
     spellName: 'Arcane Forge',
     tourNote:
-      'Beyond Swift: this portfolio, ResiCrop, Spirit Forge RNG, BukanFiksi, and StackBench were all brought to life through AI direction.',
+      'Beyond Swift: open-source AI skills on GitHub (30+ stars), this portfolio, BukanFiksi, StackBench, Spirit Forge RNG, and ResiCrop.',
   },
 ];
 
@@ -292,17 +305,56 @@ export const CRAFT_PILLARS: CraftPillar[] = [
 ];
 
 export const AI_FORGE_INTRO = {
-  eyebrow: 'Chapter VI · AI-Directed Builds',
-  title: 'The Forge',
+  eyebrow: 'Chapter VI · The Forge',
+  title: 'AI Lab',
   headline: 'iOS is my craft. AI is my force multiplier.',
   lede:
-    'I do not write React, Next.js, Luau, or Remotion full-time, yet I architected and shipped this entire portfolio plus web micro-utilities, Roblox game systems, and automated video pipelines by directing AI with production engineering rigor.',
+    'I publish open-source AI agent skills on GitHub and direct AI to ship production web apps, Roblox game systems, and automated video pipelines outside my daily Swift stack.',
   pillars: [
+    { value: '30 Stars', label: 'Top public AI skill on GitHub' },
     { value: '100% AI', label: 'Portfolio code directed from spec to deploy' },
-    { value: '5 Stacks', label: 'React, Next.js, Luau, Remotion, n8n' },
-    { value: '0 Shortcuts', label: 'WCAG AA, git branches, real builds' },
+    { value: '5 Stacks', label: 'React, Next.js, Luau, Remotion, Blender' },
   ],
 };
+
+export const OPEN_SOURCE_AI_SKILLS: OpenSourceSkill[] = [
+  {
+    id: 'make-disney-animation',
+    name: 'make-disney-animation',
+    tagline: 'Cinematic Procedural 3D/2D Animation Skill',
+    summary:
+      'AI coding agent skill that turns stiff procedural animations into cinematic motion using Disney\'s 12 Principles, Blender EEVEE/Cycles PBR look-dev, volumetric lighting, and 7-stem stereo sound design.',
+    highlights: [
+      'Dense instanced CC0 PBR environments with volumetric scatter haze, compositor bloom, and AgX filmic grading.',
+      'Volume-preserving squash & stretch, anticipation crouches, breathless vacuum pauses, and muzzle-locked VFX.',
+      'Layered real SFX + 7-stem 48kHz stereo sound design with still-first visual QC for Blender and Remotion.',
+    ],
+    installCommand: 'npx skills add MarcelinoBudiman/make-disney-animation',
+    repoUrl: 'https://github.com/MarcelinoBudiman/make-disney-animation',
+    liveUrl: 'https://marcelinobudiman.github.io/make-disney-animation/',
+    license: 'MIT',
+    stars: 30,
+    forks: 3,
+    featured: true,
+    tags: ['Blender', 'Remotion', 'Three.js', 'GLSL VFX', 'Sound Design', 'Agent Skill'],
+  },
+  {
+    id: 'ai-agent-team',
+    name: 'ai-agent-team',
+    tagline: '5-Agent Parallel Engineering Workflow',
+    summary:
+      'Turns one prompt into a coordinated five-role engineering team (Researcher, Architect, Coder, Reviewer, QA Tester) with explicit handoff contracts inside Claude Code, Cursor, Antigravity, Windsurf, or Codex.',
+    highlights: [
+      'Separates research, architecture, coding, code review, and QA testing to cut context drift and bugs.',
+      'Works across CLI coding agents and web chat tools with 1-click copy prompts and zero extra subscriptions.',
+    ],
+    installCommand: 'npx skills add MarcelinoBudiman/ai-agent-team',
+    repoUrl: 'https://github.com/MarcelinoBudiman/ai-agent-team',
+    liveUrl: 'https://marcelinobudiman.github.io/ai-agent-team/',
+    license: 'MIT',
+    tags: ['Multi-Agent', 'Claude Code', 'Cursor', 'Antigravity', 'Prompt Engineering'],
+  },
+];
 
 export const AI_FORGE_PROJECTS: ForgeProject[] = [
   {

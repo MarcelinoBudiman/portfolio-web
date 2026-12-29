@@ -8,6 +8,8 @@ export interface ChapterMeta {
   id: ChapterId;
   roman: string;
   label: string;
+  shortLabel?: string;
+  themeName: string;
   spellName: string;
   tourNote: string;
 }
@@ -102,4 +104,20 @@ export interface ForgeProject {
   };
   links?: ForgeLink[];
   availabilityNote?: string;
+}
+
+export interface OpenSourceSkill {
+  id: string;
+  name: string;
+  tagline: string;
+  summary: string;
+  highlights: string[];
+  installCommand: string;
+  repoUrl: string;
+  liveUrl: string;
+  license: string;
+  stars?: number;
+  forks?: number;
+  featured?: boolean;
+  tags: string[];
 }
