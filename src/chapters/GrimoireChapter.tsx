@@ -41,11 +41,11 @@ export function GrimoireChapter({ reducedMotion }: GrimoireChapterProps) {
       <header className="chapter-header editorial-header">
         <div className="eyebrow-row">
           <span className="band-dash" aria-hidden="true" />
-          <p className="eyebrow">Chapter II &middot; Shipped Work</p>
+          <p className="eyebrow">Chapter II &middot; The Grimoire</p>
           <span className="band-dash" aria-hidden="true" />
         </div>
         <h1 id="grimoire-heading" className="chapter-title">
-          The Grimoire
+          Portfolio
         </h1>
         <p className="chapter-lede">
           Real iOS apps shipped across telco scale, consumer launches, and Apple Developer Academy.

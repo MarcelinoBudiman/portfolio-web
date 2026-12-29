@@ -159,7 +159,7 @@ export function ArcaneFooter({
               className="foot-big-cta"
               onClick={() => onNavigate('owlery')}
             >
-              <span>Open The Owlery</span>
+              <span>Open Contact</span>
               <span className="foot-big-arrow" aria-hidden="true">
                 &#8599;
               </span>

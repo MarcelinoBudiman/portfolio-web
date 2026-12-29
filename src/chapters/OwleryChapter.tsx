@@ -52,11 +52,11 @@ export function OwleryChapter() {
       <header className="chapter-header editorial-header">
         <div className="eyebrow-row">
           <span className="band-dash" aria-hidden="true" />
-          <p className="eyebrow">Chapter V &middot; Contact</p>
+          <p className="eyebrow">Chapter V &middot; The Owlery</p>
           <span className="band-dash" aria-hidden="true" />
         </div>
         <h1 id="owlery-heading" className="chapter-title">
-          The Owlery
+          Contact
         </h1>
         <p className="chapter-lede">
           Pick whichever channel feels easiest. Based in {PROFILE.location}.

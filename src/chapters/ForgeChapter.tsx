@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { AI_FORGE_INTRO, AI_FORGE_PROJECTS } from '../data/portfolio';
-import type { ForgeProject, ForgeSlide } from '../types/portfolio';
+import {
+  AI_FORGE_INTRO,
+  AI_FORGE_PROJECTS,
+  OPEN_SOURCE_AI_SKILLS,
+} from '../data/portfolio';
+import type { ForgeProject, ForgeSlide, OpenSourceSkill } from '../types/portfolio';
 
 interface ForgeChapterProps {
   motionPaused: boolean;
@@ -231,6 +235,103 @@ function ForgeProjectLinks({ project }: { project: ForgeProject }) {
   );
 }
 
+function OpenSourceSkillCard({ skill }: { skill: OpenSourceSkill }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyInstall = async () => {
+    try {
+      await navigator.clipboard.writeText(skill.installCommand);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2400);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <article
+      className={`ai-skill-card${skill.featured ? ' ai-skill-card-featured' : ''}`}
+      aria-labelledby={`skill-${skill.id}-title`}
+    >
+      <div className="ai-skill-card-head">
+        <div className="card-index-row">
+          {skill.stars ? (
+            <span className="status-badge status-live" aria-label={`${skill.stars} stars on GitHub`}>
+              &#9733; {skill.stars} stars
+            </span>
+          ) : (
+            <span className="status-badge status-live">Open Source</span>
+          )}
+          {skill.forks ? (
+            <span className="period-pill">{skill.forks} forks</span>
+          ) : null}
+          <span className="period-pill">{skill.license} License</span>
+        </div>
+        <h3 id={`skill-${skill.id}-title`} className="flagship-title">
+          {skill.name}
+        </h3>
+        <p className="flagship-subtitle">{skill.tagline}</p>
+      </div>
+
+      <p className="flagship-summary">{skill.summary}</p>
+
+      <details className="deep-dive" open={skill.featured}>
+        <summary>What is inside this skill</summary>
+        <ul className="highlight-list compact">
+          {skill.highlights.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </details>
+
+      <div className="install-command-strip">
+        <span className="install-command-text">{skill.installCommand}</span>
+        <button
+          type="button"
+          className="btn-secondary install-copy-btn"
+          onClick={handleCopyInstall}
+        >
+          {copied ? 'Copied!' : 'Copy install'}
+        </button>
+        <span className="sr-only" role="status" aria-live="polite">
+          {copied ? `Copied install command for ${skill.name}.` : ''}
+        </span>
+      </div>
+
+      <div className="token-list">
+        {skill.tags.map((tag) => (
+          <span key={tag} className="skill-pill">
+            {tag}
+          </span>
+        ))}
+      </div>
+
+      <div className="forge-card-foot">
+        <div className="forge-links">
+          <a
+            href={skill.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary"
+          >
+            <span>View on GitHub</span>
+            <span aria-hidden="true">&#8599;</span>
+          </a>
+          <a
+            href={skill.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-secondary"
+          >
+            <span>Open Skill Page</span>
+            <span aria-hidden="true">&#8599;</span>
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export function ForgeChapter({ motionPaused }: ForgeChapterProps) {
   const featured = AI_FORGE_PROJECTS.find((p) => p.featured);
   const videoProjects = AI_FORGE_PROJECTS.filter((p) => p.video);
@@ -262,6 +363,22 @@ export function ForgeChapter({ motionPaused }: ForgeChapterProps) {
           ))}
         </dl>
       </header>
+
+      <div className="forge-section ai-skills-section" aria-labelledby="open-source-skills-heading">
+        <div className="band-header">
+          <span className="band-dash" aria-hidden="true" />
+          <p className="band-label">Open-Source AI Skills on GitHub</p>
+          <span className="band-dash" aria-hidden="true" />
+        </div>
+        <h2 id="open-source-skills-heading" className="section-heading ai-skills-heading">
+          Public Agent Skills &amp; Workflows
+        </h2>
+        <div className="ai-skills-grid">
+          {OPEN_SOURCE_AI_SKILLS.map((skill) => (
+            <OpenSourceSkillCard key={skill.id} skill={skill} />
+          ))}
+        </div>
+      </div>
 
       {featured && (
         <article className="flagship-spread forge-meta-card" aria-labelledby="forge-meta-title">
