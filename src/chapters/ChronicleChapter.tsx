@@ -13,11 +13,11 @@ export function ChronicleChapter() {
       <header className="chapter-header editorial-header">
         <div className="eyebrow-row">
           <span className="band-dash" aria-hidden="true" />
-          <p className="eyebrow">Chapter III &middot; Journey</p>
+          <p className="eyebrow">Chapter III &middot; The Chronicle</p>
           <span className="band-dash" aria-hidden="true" />
         </div>
         <h1 id="chronicle-heading" className="chapter-title">
-          The Chronicle
+          Experience
         </h1>
         <p className="chapter-lede">
           Four years of native iOS engineering, product teams, and community mentorship.

@@ -197,6 +197,7 @@ export function App() {
                   type="button"
                   className="nav-chapter-btn"
                   aria-current={isActive ? 'page' : undefined}
+                  title={`${chapter.label} (${chapter.themeName})`}
                   onClick={() => navigateWithSpell(chapter.id)}
                 >
                   {isActive && (
@@ -303,7 +304,9 @@ export function App() {
                 <GrimoireChapter reducedMotion={motionPaused} />
               )}
               {activeChapter === 'chronicle' && <ChronicleChapter />}
-              {activeChapter === 'arcana' && <ArcanaChapter />}
+              {activeChapter === 'arcana' && (
+                <ArcanaChapter onNavigate={navigateWithSpell} />
+              )}
               {activeChapter === 'owlery' && <OwleryChapter />}
               {activeChapter === 'forge' && <ForgeChapter motionPaused={motionPaused} />}
             </motion.div>
@@ -328,7 +331,7 @@ export function App() {
             onClick={() => navigateWithSpell(chapter.id)}
           >
             <span className="mobile-nav-roman">{chapter.roman}</span>
-            <span>{chapter.label}</span>
+            <span>{chapter.shortLabel ?? chapter.label}</span>
           </button>
         ))}
       </nav>

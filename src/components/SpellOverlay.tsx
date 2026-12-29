@@ -243,7 +243,9 @@ export function SpellOverlay({
 
             <div className="spell-hold-prompt">
               <span className="spell-caption">{stagePrompt}</span>
-              <span className="spell-subhint">Please wait while Oculus opens {chapter.label}</span>
+              <span className="spell-subhint">
+                Please wait while Oculus opens {chapter.label} ({chapter.themeName})
+              </span>
             </div>
           </div>
         </motion.div>
