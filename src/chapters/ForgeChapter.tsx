@@ -22,13 +22,33 @@ function AutoplayShowcaseVideo({
   motionPaused: boolean;
 }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [isPlaying, setIsPlaying] = useState(!motionPaused);
+  const [shouldLoad, setShouldLoad] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [userPaused, setUserPaused] = useState(false);
 
+  // Defer downloading the MP4 until the card approaches the viewport
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || shouldLoad) return;
+
+    const loadObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShouldLoad(true);
+          loadObserver.disconnect();
+        }
+      },
+      { rootMargin: '250px 0px' }
+    );
+
+    loadObserver.observe(video);
+    return () => loadObserver.disconnect();
+  }, [shouldLoad]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !shouldLoad) return;
 
     const reducedMotion =
       typeof window !== 'undefined' &&
@@ -58,11 +78,16 @@ function AutoplayShowcaseVideo({
 
     observer.observe(video);
     return () => observer.disconnect();
-  }, [motionPaused, userPaused]);
+  }, [motionPaused, userPaused, shouldLoad]);
 
   const togglePlay = () => {
     const video = videoRef.current;
     if (!video) return;
+    if (!shouldLoad) {
+      setShouldLoad(true);
+      setUserPaused(false);
+      return;
+    }
     if (video.paused) {
       setUserPaused(false);
       video
@@ -88,12 +113,12 @@ function AutoplayShowcaseVideo({
       <div className="forge-video-stage">
         <video
           ref={videoRef}
-          src={src}
+          src={shouldLoad ? src : undefined}
           poster={poster}
           muted={isMuted}
           loop
           playsInline
-          preload="metadata"
+          preload={shouldLoad ? 'auto' : 'none'}
           className="forge-video"
           aria-label={caption}
         />
